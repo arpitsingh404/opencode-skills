@@ -20,15 +20,15 @@
 
 ## What's inside
 
-- **60 skills** in `.opencode/skills/` — 40 core token-efficient playbooks + 10 OpenCode-advanced (agents, commands, MCP, hooks/plugins, memory, LSP, custom tools, Telegram channel, permissions, token saving) + 10 maximum-limit (Telegram bot advanced, reactions, webhooks, API resilience, file transfer, scheduling, observability, rate limiting, OpenCode serve API, release automation)
+- **61 skills** in `.opencode/skills/` — 40 core token-efficient playbooks + 10 OpenCode-advanced (agents, commands, MCP, hooks/plugins, memory, LSP, custom tools, Telegram channel, permissions, token saving) + 10 maximum-limit (Telegram bot advanced, reactions, webhooks, API resilience, file transfer, scheduling, observability, rate limiting, OpenCode serve API, release automation) + unsupported-file-handler (image/PDF/txt/docx/audio/archive → OCR/extract/convert, so even a text-only model can read them)
 - **7 agents** in `.opencode/agents/` — planner, reviewer, debugger, researcher, security-auditor, token-optimizer, telegram-operator (least-privilege permissions)
 - **9 commands** in `.opencode/commands/` — /review /test /commit /explain /fix /ship /memory /tokens /telegram
 - **3 plugins/hooks** in `.opencode/plugins/` — token-guard (secret block + output cap), memory-capture, telegram-notify
 - **2 custom tools** in `.opencode/tools/` — token-counter, memory-search
 - **Example `opencode.json`** — model + small_model, permissions, MCP (disabled by default), LSP on
 - **Telegram channel** in `channels/telegram/` — full bot: 53 commands, inline menu, message reactions (👀→👨‍💻→👍), bot name/about/description/photo set from code, polling or webhook, proxy/local Bot API, OpenCode serve or CLI fallback (stdlib Python, no deps)
-- **Docs** in `docs/` — architecture, MCP, LSP, hooks, memory, token saving
-- **Scripts** — `scripts/token-counter.py`, `scripts/skill-linter.py`
+- **Docs** in `docs/` — architecture, MCP, LSP, hooks, memory, token saving, file extraction
+- **Scripts** — `scripts/token-counter.py`, `scripts/skill-linter.py`, `scripts/extract-file.py` (stdlib-only extractor: PDF text, docx/xlsx/pptx/epub, image metadata + OCR hint, archives, binary strings)
 
 ## Install
 
@@ -105,6 +105,7 @@ Then copy `opencode.json` and `AGENTS.md` into your project and edit: pick your 
 | [testing-strategy](.opencode/skills/testing-strategy/SKILL.md) |
 | [token-economy](.opencode/skills/token-economy/SKILL.md) |
 | [tool-routing](.opencode/skills/tool-routing/SKILL.md) |
+| [unsupported-file-handler](.opencode/skills/unsupported-file-handler/SKILL.md) |
 | [verification-first](.opencode/skills/verification-first/SKILL.md) |
 | [webhook-engineering](.opencode/skills/webhook-engineering/SKILL.md) |
 
