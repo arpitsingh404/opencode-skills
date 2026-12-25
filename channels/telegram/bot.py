@@ -74,6 +74,11 @@ OPENCODE_MODE = os.environ.get("OPENCODE_MODE", "serve").lower()  # serve | cli 
 OPENCODE_BIN = os.environ.get("OPENCODE_BIN", "opencode")
 BOT_PHOTO = os.environ.get("TELEGRAM_BOT_PHOTO", "")  # path to profile image (jpg/png)
 TG_RETRIES = int(os.environ.get("TELEGRAM_RETRIES", "3"))
+INBOX_DIR = os.environ.get("TELEGRAM_INBOX_DIR", "inbox")
+FILE_ROOT = os.path.abspath(os.environ.get("TELEGRAM_FILE_ROOT", "."))
+AUDIT_LOG = os.environ.get("TELEGRAM_AUDIT_LOG", "")
+RATE_LIMIT = int(os.environ.get("TELEGRAM_RATE_LIMIT", "30"))  # msgs/min/user, 0=off
+PROGRESS = os.environ.get("TELEGRAM_PROGRESS", "1") == "1"
 
 STARTED_AT = time.time()
 BOT_USERNAME = ""  # filled from getMe at startup
@@ -160,11 +165,20 @@ COMMANDS = [
     ("connection", "Connection mode and health", "Connection mode aur health", "/connection", "Connection"),
     ("reconnect", "Re-check OpenCode + Telegram connection", "Connection dobara check karo", "/reconnect", "Connection"),
     ("announce", "Send a message to all allowlisted chats", "Sab chats ko message bhejo", "/announce <text>", "Connection"),
+    ("file", "Download a file from the workspace", "Workspace se file bhejo", "/file <path>", "Files"),
+    ("export", "Export this session as a file", "Session file me export karo", "/export", "Files"),
+    ("tasks", "Recent tasks in this chat", "Chat ke recent tasks", "/tasks", "Tasks"),
+    ("stats", "Bot usage statistics", "Bot usage stats", "/stats", "Tasks"),
+    ("remind", "Set a reminder (10m, 2h, 1d)", "Reminder lagao", "/remind <10m> <text>", "Tasks"),
+    ("reminders", "List pending reminders", "Pending reminders", "/reminders", "Tasks"),
+    ("pin", "Pin the replied message", "Reply wala message pin karo", "/pin", "General"),
+    ("unpin", "Unpin the replied message", "Pin hatao", "/unpin", "General"),
+    ("search", "Search skills, agents, commands", "Skills/agents/commands khojo", "/search <query>", "Skills & commands"),
 ]
 COMMAND_NAMES = {c[0] for c in COMMANDS}
 # Telegram commands that map straight to an OpenCode slash command.
 OC_PASSTHROUGH = {"review", "test", "commit", "explain", "fix", "ship", "memory", "tokens", "telegram"}
-VERSION = "2.0.0"
+VERSION = "3.0.0"
 
 STRINGS = {
     "en": {
@@ -278,11 +292,15 @@ def chunk(text, limit=3900):
     return parts
 
 
-def send(chat, text, reply_to=None, keyboard=None):
+def send(chat, text, reply_to=None, keyboard=None, thread=None):
+    if thread is None and chat in _chats:
+        thread = _chats[chat].get("thread")
     last = None
     for i, part in enumerate(chunk(text)):
         kw = dict(chat_id=chat, text=part, parse_mode="HTML",
                   disable_web_page_preview=True)
+        if thread:
+            kw["message_thread_id"] = thread
         if reply_to and i == 0:
             kw["reply_parameters"] = {"message_id": reply_to}
         if keyboard and i == len(chunk(text)) - 1:
@@ -412,6 +430,91 @@ def update_bot_profile(name=None, short_description=None, description=None,
     return results
 
 
+def tg_upload(method, fields, file_field, filename, data):
+    """Multipart upload (sendDocument, setMyProfilePhoto-style calls)."""
+    boundary = "----opencode-telegram-boundary"
+    body = b""
+    for k, v in fields.items():
+        body += (f"--{boundary}\r\nContent-Disposition: form-data; "
+                 f'name="{k}"\r\n\r\n{v}\r\n').encode()
+    body += (f"--{boundary}\r\nContent-Disposition: form-data; "
+             f'name="{file_field}"; filename="{filename}"\r\n'
+             "Content-Type: application/octet-stream\r\n\r\n").encode()
+    body += data + f"\r\n--{boundary}--\r\n".encode()
+    req = urllib.request.Request(
+        f"{TELEGRAM_API_BASE}/bot{TOKEN}/{method}", data=body,
+        headers={"content-type": f"multipart/form-data; boundary={boundary}"})
+    with _get_opener().open(req, timeout=120) as r:
+        return json.load(r)
+
+
+def send_file(chat, path, caption=""):
+    with open(path, "rb") as f:
+        data = f.read()
+    fields = {"chat_id": str(chat)}
+    if caption:
+        fields["caption"] = caption[:1024]
+    return tg_upload("sendDocument", fields, "document",
+                     os.path.basename(path), data)
+
+
+def safe_workspace_path(rel):
+    """Resolve /file paths inside FILE_ROOT; block traversal + secrets."""
+    path = os.path.abspath(os.path.join(FILE_ROOT, rel))
+    if not (path == FILE_ROOT or path.startswith(FILE_ROOT + os.sep)):
+        return None
+    base = os.path.basename(path).lower()
+    if base == ".env" or "token" in base or base.endswith((".pem", ".key")):
+        return None
+    return path
+
+
+def parse_duration(text):
+    m = re.match(r"^(\d+)(s|m|h|d)$", text.strip().lower())
+    if not m:
+        return None
+    return int(m.group(1)) * {"s": 1, "m": 60, "h": 3600, "d": 86400}[m.group(2)]
+
+
+_stats = {"tasks": 0, "done": 0, "errors": 0, "commands": 0, "seconds": 0.0}
+_rate = {}
+
+
+def rate_limited(user_id):
+    if not RATE_LIMIT:
+        return False
+    now = time.time()
+    hits = [x for x in _rate.get(user_id, []) if now - x < 60]
+    hits.append(now)
+    _rate[user_id] = hits
+    return len(hits) > RATE_LIMIT
+
+
+def audit(user, chat, action):
+    if not AUDIT_LOG:
+        return
+    try:
+        with open(AUDIT_LOG, "a") as f:
+            f.write(json.dumps({"at": int(time.time()), "user": display_name(user),
+                                "chat": chat, "action": action[:200]}) + "\n")
+    except Exception:
+        pass
+
+
+def reminder_loop():
+    while True:
+        time.sleep(15)
+        now = time.time()
+        for chat, st in list(_chats.items()):
+            due = [r for r in st.get("reminders", []) if r["at"] <= now]
+            if not due:
+                continue
+            st["reminders"] = [r for r in st["reminders"] if r["at"] > now]
+            save_state()
+            for r in due:
+                send(chat, f"⏰ Reminder: {esc(r['text'])}")
+
+
 # --------------------------------------------------------------------------
 # OpenCode serve client
 # --------------------------------------------------------------------------
@@ -463,7 +566,8 @@ _chat_locks = {}
 def chat_state(chat):
     with _state_lock:
         if chat not in _chats:
-            _chats[chat] = {"session": None, "agent": None, "model": None, "notify": True}
+            _chats[chat] = {"session": None, "agent": None, "model": None,
+                            "notify": True, "reminders": [], "tasks": [], "thread": None}
             _chat_locks[chat] = threading.Lock()
         return _chats[chat]
 
@@ -473,7 +577,7 @@ def save_state():
         return
     try:
         with _state_lock:
-            data = {str(k): v for k, v in _chats.items()}
+            data = {"chats": {str(k): v for k, v in _chats.items()}, "stats": _stats}
         with open(STATE_FILE, "w") as f:
             json.dump(data, f)
     except Exception as e:
@@ -485,9 +589,12 @@ def load_state():
         return
     try:
         with open(STATE_FILE) as f:
-            for k, v in json.load(f).items():
-                _chats[int(k)] = v
-                _chat_locks[int(k)] = threading.Lock()
+            data = json.load(f)
+        chats = data.get("chats", data)  # old format was chats-only
+        for k, v in chats.items():
+            _chats[int(k)] = v
+            _chat_locks[int(k)] = threading.Lock()
+        _stats.update(data.get("stats", {}))
     except Exception as e:
         print(f"[state] load failed: {e}")
 
@@ -527,13 +634,28 @@ def run_task(chat, message_id, prompt, user):
         react(chat, message_id, "queued")
         send(chat, t("queued"), reply_to=message_id)
         lock.acquire()
+    started = time.time()
+    _stats["tasks"] += 1
+    status = "error"
+    progress_id = None
     try:
         react(chat, message_id, "working")
+        if PROGRESS:
+            sent = send(chat, "👨‍💻 Working… 0s", reply_to=message_id)
+            try:
+                progress_id = sent["result"]["message_id"]
+            except Exception:
+                progress_id = None
         stop_typing = threading.Event()
 
         def _typing_loop():
+            ticks = 0
             while not stop_typing.is_set():
                 typing(chat)
+                ticks += 1
+                if progress_id and ticks % 5 == 0:  # edit every ~20s
+                    tg_safe("editMessageText", chat_id=chat, message_id=progress_id,
+                            text=f"👨‍💻 Working… {int(time.time() - started)}s")
                 stop_typing.wait(4)
 
         threading.Thread(target=_typing_loop, daemon=True).start()
@@ -557,12 +679,23 @@ def run_task(chat, message_id, prompt, user):
             react(chat, message_id, "writing")
             send(chat, esc(extract_text(result)), reply_to=message_id)
             react(chat, message_id, "done")
+            status = "done"
         except Exception as e:
             react(chat, message_id, "error")
             send(chat, f"⚠️ {esc(e)}", reply_to=message_id)
         finally:
             stop_typing.set()
+            if progress_id:
+                tg_safe("deleteMessage", chat_id=chat, message_id=progress_id)
     finally:
+        secs = round(time.time() - started, 1)
+        _stats["seconds"] += secs
+        _stats["done" if status == "done" else "errors"] += 1
+        st.setdefault("tasks", []).append(
+            {"prompt": prompt[:120], "status": status, "secs": secs,
+             "at": int(started)})
+        st["tasks"] = st["tasks"][-10:]
+        save_state()
         lock.release()
 
 
@@ -834,6 +967,82 @@ def handle_command(chat, message_id, user, name, args, msg):
             for target in targets:
                 send(target, f"📣 {esc(args)}")
             send(chat, f"📣 Sent to {len(targets)} chat(s).", reply_to=message_id)
+    elif name == "file":
+        path = safe_workspace_path(args) if args else None
+        if not path or not os.path.isfile(path):
+            send(chat, "Usage: /file &lt;path inside workspace&gt; (secrets blocked)",
+                 reply_to=message_id)
+        elif os.path.getsize(path) > 49 * 1024 * 1024:
+            send(chat, "⚠️ File 49MB se badi hai (Bot API limit). Local Bot API server use karo.",
+                 reply_to=message_id)
+        else:
+            try:
+                send_file(chat, path, caption=args)
+                react(chat, message_id, "done")
+            except Exception as e:
+                react(chat, message_id, "error")
+                send(chat, f"⚠️ {esc(e)}", reply_to=message_id)
+    elif name == "export":
+        if not st["session"]:
+            send(chat, t("no_session"), reply_to=message_id)
+        else:
+            try:
+                msgs = oc("GET", f"/session/{st['session']}/message", timeout=20) or []
+                md = "\n\n".join(
+                    f"## {(m.get('info') or {}).get('role', '?')}\n\n{extract_text(m)}"
+                    for m in msgs)
+                tmp = f"/tmp/opencode-session-{st['session']}.md"
+                with open(tmp, "w") as f:
+                    f.write(md)
+                send_file(chat, tmp, caption=f"Session {st['session']}")
+                react(chat, message_id, "done")
+            except Exception as e:
+                react(chat, message_id, "error")
+                send(chat, f"⚠️ {esc(e)}", reply_to=message_id)
+    elif name == "tasks":
+        lines = [f"{'👍' if x['status'] == 'done' else '👎'} {esc(x['prompt'])} "
+                 f"({x['secs']}s)" for x in st.get("tasks", [])[-10:]]
+        send(chat, "<b>Recent tasks</b>\n" + ("\n".join(lines) or "none yet"),
+             reply_to=message_id)
+    elif name == "stats":
+        avg = _stats["seconds"] / _stats["tasks"] if _stats["tasks"] else 0
+        send(chat, f"<b>Stats</b>\nTasks: {_stats['tasks']} "
+                   f"(👍 {_stats['done']} · 👎 {_stats['errors']})\n"
+                   f"Commands: {_stats['commands']} · Avg task: {avg:.0f}s\n"
+                   f"Chats: {len(_chats)} · Uptime: {int(time.time() - STARTED_AT) // 60}m",
+             reply_to=message_id)
+    elif name == "remind":
+        parts = args.split(None, 1)
+        secs = parse_duration(parts[0]) if parts else None
+        if not secs or len(parts) < 2:
+            send(chat, "Usage: /remind 10m &lt;text&gt; (s/m/h/d)", reply_to=message_id)
+        else:
+            st.setdefault("reminders", []).append(
+                {"at": time.time() + secs, "text": parts[1]})
+            save_state()
+            send(chat, f"⏰ Reminder set: {esc(parts[1])} ({parts[0]} baad)",
+                 reply_to=message_id)
+    elif name == "reminders":
+        lines = [f"⏰ {esc(r['text'])} — {max(0, int(r['at'] - time.time()))}s baaki"
+                 for r in st.get("reminders", [])]
+        send(chat, "<b>Reminders</b>\n" + ("\n".join(lines) or "none"),
+             reply_to=message_id)
+    elif name in ("pin", "unpin"):
+        target = (msg.get("reply_to_message") or {}).get("message_id")
+        if not target:
+            send(chat, f"Message par reply karke /{name} bhejo.", reply_to=message_id)
+        else:
+            method = "pinChatMessage" if name == "pin" else "unpinChatMessage"
+            tg_safe(method, chat_id=chat, message_id=target)
+            react(chat, message_id, "done")
+    elif name == "search":
+        q = args.lower()
+        hits = [f"🧩 skill: {esc(n)}" for n in list_local("skills") if q in n.lower()]
+        hits += [f"🤖 agent: {esc(n)}" for n in list_local("agents") if q in n.lower()]
+        hits += [f"⌨️ /{n} — {esc(en)}" for n, en, hi, u, c in COMMANDS
+                 if q in n or q in en.lower()]
+        send(chat, f"<b>Search: {esc(args)}</b>\n" + ("\n".join(hits[:30]) or "kuch nahi mila"),
+             reply_to=message_id)
     else:
         send(chat, t("unknown"), reply_to=message_id)
 
@@ -859,6 +1068,48 @@ def authorised(user, chat):
     return not ALLOWED_CHATS or chat in ALLOWED_CHATS
 
 
+def save_incoming_file(msg, kind):
+    """Download photo/document/voice/etc. into the inbox folder."""
+    try:
+        if kind == "photo":
+            file_id = msg["photo"][-1]["file_id"]
+            name = f"photo-{msg['message_id']}.jpg"
+        else:
+            obj = msg[kind]
+            file_id = obj["file_id"]
+            name = obj.get("file_name") or f"{kind}-{msg['message_id']}"
+        data, _fp = download_telegram_file(file_id)
+        os.makedirs(INBOX_DIR, exist_ok=True)
+        path = os.path.join(INBOX_DIR, os.path.basename(name))
+        with open(path, "wb") as f:
+            f.write(data)
+        return path
+    except Exception as e:
+        print(f"[telegram] inbox download failed: {e}")
+        return None
+
+
+def handle_inline_query(iq):
+    """Inline mode: @YourBot <query> in any chat -> command shortcuts.
+    Enable inline mode in BotFather (/setinline) first."""
+    user = iq.get("from") or {}
+    query = (iq.get("query") or "").lower()
+    results = []
+    if authorised(user, user.get("id")):
+        for name, en, hi, usage, _cat in COMMANDS:
+            if query and query not in name and query not in en.lower():
+                continue
+            results.append({
+                "type": "article", "id": name, "title": usage,
+                "description": en,
+                "input_message_content": {"message_text": usage.split(" <")[0]},
+            })
+            if len(results) >= 20:
+                break
+    tg_safe("answerInlineQuery", inline_query_id=iq["id"], results=results,
+            cache_time=30, is_personal=True)
+
+
 def handle_message(msg):
     user = msg.get("from") or {}
     chat = msg["chat"]["id"]
@@ -868,11 +1119,32 @@ def handle_message(msg):
         print(f"[telegram] ignored {display_name(user)} in chat {chat}")
         return
     print(f"[telegram] {display_name(user)}: {text[:120]!r}")
+    if rate_limited(user.get("id")):
+        react(chat, message_id, "denied")
+        send(chat, "🐌 Bahut tez bhej rahe ho — ek minute ruko.", reply_to=message_id)
+        return
+    audit(user, chat, text or "(media)")
+    chat_state(chat)["thread"] = msg.get("message_thread_id")
     react(chat, message_id, "seen")
+    media_kind = next((k for k in ("photo", "document", "voice", "audio", "video")
+                       if k in msg), None)
+    if media_kind and not text.startswith("/setphoto"):
+        saved = save_incoming_file(msg, media_kind)
+        if saved and text:
+            run_task(chat, message_id,
+                     f"{text}\n\n[Attached {media_kind} saved at: {saved}]", user)
+        elif saved:
+            send(chat, f"📎 {media_kind} save ho gaya: <code>{esc(saved)}</code>\n"
+                       "Ab /run me batao is file ke saath kya karna hai.",
+                 reply_to=message_id)
+            react(chat, message_id, "done")
+        else:
+            send(chat, f"📎 {media_kind} mila par download nahi hua.",
+                 reply_to=message_id)
+            react(chat, message_id, "error")
+        return
     if not text:
-        kind = next((k for k in ("photo", "document", "voice", "audio", "video")
-                     if k in msg), "message")
-        send(chat, f"📎 {kind} mila. Caption me task likh kar bhejo, main usi par kaam karunga.",
+        send(chat, "📎 Message mila. Task text me bhejo ya /help dekho.",
              reply_to=message_id)
         react(chat, message_id, "done")
         return
@@ -882,6 +1154,7 @@ def handle_message(msg):
     if name is None:
         run_task(chat, message_id, text, user)  # plain message = task
     elif name in COMMAND_NAMES or name in OC_PASSTHROUGH:
+        _stats["commands"] += 1
         handle_command(chat, message_id, user, name, args, msg)
     else:
         react(chat, message_id, "denied")
@@ -938,6 +1211,8 @@ def dispatch(update):
                      reply_to=msg.get("message_id"))
         elif "callback_query" in update:
             handle_callback(update["callback_query"])
+        elif "inline_query" in update:
+            handle_inline_query(update["inline_query"])
         elif "message_reaction" in update:
             handle_reaction(update["message_reaction"])
         elif "message_reaction_count" in update:
@@ -988,7 +1263,9 @@ def main():
     load_state()
     set_bot_profile()
     allowed_updates = ["message", "edited_message", "callback_query",
-                       "message_reaction", "message_reaction_count"]
+                       "inline_query", "message_reaction",
+                       "message_reaction_count"]
+    threading.Thread(target=reminder_loop, daemon=True).start()
     print(f"[telegram] {BOT_NAME} (@{BOT_USERNAME}) mode={TELEGRAM_MODE}; "
           f"allowlist={sorted(ALLOWED)}; opencode={OPENCODE_URL} ({OPENCODE_MODE})")
     if TELEGRAM_MODE == "webhook":

@@ -2,6 +2,7 @@
   "bot_name": "OpenCode Assistant",
   "short_description": "Control OpenCode from Telegram — run tasks, check status, get results.",
   "description": "Your OpenCode coding agent on Telegram.\n\nSend any message and it runs as a task, or use the command menu: /run, /status, /sessions, /agents, /skills, /stop.\nReactions show progress: 👀 seen, 👨‍💻 working, 👍 done, 👎 error.\nPrivate bot — allowlisted users only.",
+  "version": "3.0.0",
   "commands": [
     {
       "command": "start",
@@ -310,6 +311,69 @@
       "description_hi": "Sab chats ko message bhejo",
       "usage": "/announce <text>",
       "category": "Connection"
+    },
+    {
+      "command": "file",
+      "description": "Download a file from the workspace",
+      "description_hi": "Workspace se file bhejo",
+      "usage": "/file <path>",
+      "category": "Files"
+    },
+    {
+      "command": "export",
+      "description": "Export this session as a file",
+      "description_hi": "Session file me export karo",
+      "usage": "/export",
+      "category": "Files"
+    },
+    {
+      "command": "tasks",
+      "description": "Recent tasks in this chat",
+      "description_hi": "Chat ke recent tasks",
+      "usage": "/tasks",
+      "category": "Tasks"
+    },
+    {
+      "command": "stats",
+      "description": "Bot usage statistics",
+      "description_hi": "Bot usage stats",
+      "usage": "/stats",
+      "category": "Tasks"
+    },
+    {
+      "command": "remind",
+      "description": "Set a reminder (10m, 2h, 1d)",
+      "description_hi": "Reminder lagao",
+      "usage": "/remind <10m> <text>",
+      "category": "Tasks"
+    },
+    {
+      "command": "reminders",
+      "description": "List pending reminders",
+      "description_hi": "Pending reminders",
+      "usage": "/reminders",
+      "category": "Tasks"
+    },
+    {
+      "command": "pin",
+      "description": "Pin the replied message",
+      "description_hi": "Reply wala message pin karo",
+      "usage": "/pin",
+      "category": "General"
+    },
+    {
+      "command": "unpin",
+      "description": "Unpin the replied message",
+      "description_hi": "Pin hatao",
+      "usage": "/unpin",
+      "category": "General"
+    },
+    {
+      "command": "search",
+      "description": "Search skills, agents, commands",
+      "description_hi": "Skills/agents/commands khojo",
+      "usage": "/search <query>",
+      "category": "Skills & commands"
     }
   ],
   "reactions": {

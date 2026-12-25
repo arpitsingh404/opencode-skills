@@ -54,6 +54,17 @@ def test_extract_text():
     assert bot.extract_text(result) == "done"
 
 
+
+
+def test_duration_and_safe_path():
+    assert bot.parse_duration("10m") == 600
+    assert bot.parse_duration("2h") == 7200
+    assert bot.parse_duration("bogus") is None
+    assert bot.safe_workspace_path("../etc/passwd") is None
+    assert bot.safe_workspace_path(".env") is None
+    assert bot.safe_workspace_path("README.md").endswith("README.md")
+
+
 if __name__ == "__main__":
     for fn in [v for k, v in sorted(globals().items()) if k.startswith("test_")]:
         fn()

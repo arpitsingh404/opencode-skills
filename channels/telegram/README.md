@@ -45,7 +45,7 @@ command menu (English + Hinglish) and menu button** from `.env`
 | Skill names | `.opencode/skills/` — list with `/skills` |
 | Session names | `/new <title>`, list with `/sessions` |
 
-## Commands (44)
+## Commands (53)
 
 Plain text also works — any message that is not a command runs as a task.
 
@@ -75,6 +75,20 @@ plus direct passthrough: `/review` `/test` `/commit` `/explain` `/fix`
 no BotFather needed.
 
 **Connection** — `/connection` `/reconnect` `/announce <text>`
+
+**Files** — `/file <path>` (send a workspace file back, secrets blocked),
+`/export` (session as a markdown file). Send the bot a photo/document/
+voice note: it downloads to `TELEGRAM_INBOX_DIR`; with a caption it runs
+as a task on that file.
+
+**Tasks** — `/tasks` `/stats` `/remind 10m <text>` `/reminders`,
+plus `/pin` `/unpin` (reply) and `/search <query>` across skills,
+agents and commands. While a task runs you get a live progress message
+(elapsed seconds, edited in place) next to the 👨‍💻 reaction.
+Inline mode: enable `/setinline` in BotFather, then `@YourBot <query>`
+anywhere offers command shortcuts. Forum topics, rate limiting
+(`TELEGRAM_RATE_LIMIT`/min) and an optional audit log
+(`TELEGRAM_AUDIT_LOG`) are built in.
 
 **Advanced** — `/shell <cmd>` (off unless `TELEGRAM_ALLOW_SHELL=1`)
 

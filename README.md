@@ -20,13 +20,13 @@
 
 ## What's inside
 
-- **50 skills** in `.opencode/skills/` — 40 core token-efficient playbooks + 10 OpenCode-advanced (agents, commands, MCP, hooks/plugins, memory, LSP, custom tools, Telegram channel, permissions, token saving)
+- **60 skills** in `.opencode/skills/` — 40 core token-efficient playbooks + 10 OpenCode-advanced (agents, commands, MCP, hooks/plugins, memory, LSP, custom tools, Telegram channel, permissions, token saving) + 10 maximum-limit (Telegram bot advanced, reactions, webhooks, API resilience, file transfer, scheduling, observability, rate limiting, OpenCode serve API, release automation)
 - **7 agents** in `.opencode/agents/` — planner, reviewer, debugger, researcher, security-auditor, token-optimizer, telegram-operator (least-privilege permissions)
 - **9 commands** in `.opencode/commands/` — /review /test /commit /explain /fix /ship /memory /tokens /telegram
 - **3 plugins/hooks** in `.opencode/plugins/` — token-guard (secret block + output cap), memory-capture, telegram-notify
 - **2 custom tools** in `.opencode/tools/` — token-counter, memory-search
 - **Example `opencode.json`** — model + small_model, permissions, MCP (disabled by default), LSP on
-- **Telegram channel** in `channels/telegram/` — full bot: 44 commands, inline menu, message reactions (👀→👨‍💻→👍), bot name/about/description/photo set from code, polling or webhook, proxy/local Bot API, OpenCode serve or CLI fallback (stdlib Python, no deps)
+- **Telegram channel** in `channels/telegram/` — full bot: 53 commands, inline menu, message reactions (👀→👨‍💻→👍), bot name/about/description/photo set from code, polling or webhook, proxy/local Bot API, OpenCode serve or CLI fallback (stdlib Python, no deps)
 - **Docs** in `docs/` — architecture, MCP, LSP, hooks, memory, token saving
 - **Scripts** — `scripts/token-counter.py`, `scripts/skill-linter.py`
 
@@ -46,6 +46,7 @@ Then copy `opencode.json` and `AGENTS.md` into your project and edit: pick your 
 | Skill |
 |---|
 | [api-efficiency](.opencode/skills/api-efficiency/SKILL.md) |
+| [api-resilience](.opencode/skills/api-resilience/SKILL.md) |
 | [browser-efficiency](.opencode/skills/browser-efficiency/SKILL.md) |
 | [code-navigation](.opencode/skills/code-navigation/SKILL.md) |
 | [communication](.opencode/skills/communication/SKILL.md) |
@@ -61,6 +62,7 @@ Then copy `opencode.json` and `AGENTS.md` into your project and edit: pick your 
 | [failure-patterns](.opencode/skills/failure-patterns/SKILL.md) |
 | [fast-understanding](.opencode/skills/fast-understanding/SKILL.md) |
 | [file-system-mastery](.opencode/skills/file-system-mastery/SKILL.md) |
+| [file-transfer-automation](.opencode/skills/file-transfer-automation/SKILL.md) |
 | [git-workflow](.opencode/skills/git-workflow/SKILL.md) |
 | [incremental-learning](.opencode/skills/incremental-learning/SKILL.md) |
 | [knowledge-graph](.opencode/skills/knowledge-graph/SKILL.md) |
@@ -68,6 +70,7 @@ Then copy `opencode.json` and `AGENTS.md` into your project and edit: pick your 
 | [memory-discipline](.opencode/skills/memory-discipline/SKILL.md) |
 | [multilingual-hinglish](.opencode/skills/multilingual-hinglish/SKILL.md) |
 | [negotiation](.opencode/skills/negotiation/SKILL.md) |
+| [observability-logging](.opencode/skills/observability-logging/SKILL.md) |
 | [opencode-agents](.opencode/skills/opencode-agents/SKILL.md) |
 | [opencode-commands](.opencode/skills/opencode-commands/SKILL.md) |
 | [opencode-custom-tools](.opencode/skills/opencode-custom-tools/SKILL.md) |
@@ -76,6 +79,7 @@ Then copy `opencode.json` and `AGENTS.md` into your project and edit: pick your 
 | [opencode-mcp](.opencode/skills/opencode-mcp/SKILL.md) |
 | [opencode-memory](.opencode/skills/opencode-memory/SKILL.md) |
 | [opencode-permissions](.opencode/skills/opencode-permissions/SKILL.md) |
+| [opencode-serve-api](.opencode/skills/opencode-serve-api/SKILL.md) |
 | [opencode-token-saving](.opencode/skills/opencode-token-saving/SKILL.md) |
 | [output-control](.opencode/skills/output-control/SKILL.md) |
 | [parallel-execution](.opencode/skills/parallel-execution/SKILL.md) |
@@ -83,18 +87,24 @@ Then copy `opencode.json` and `AGENTS.md` into your project and edit: pick your 
 | [planning-horizon](.opencode/skills/planning-horizon/SKILL.md) |
 | [prompt-caching](.opencode/skills/prompt-caching/SKILL.md) |
 | [quality-gates](.opencode/skills/quality-gates/SKILL.md) |
+| [rate-limiting](.opencode/skills/rate-limiting/SKILL.md) |
 | [reasoning-patterns](.opencode/skills/reasoning-patterns/SKILL.md) |
 | [refactoring](.opencode/skills/refactoring/SKILL.md) |
+| [release-automation](.opencode/skills/release-automation/SKILL.md) |
 | [research-synthesis](.opencode/skills/research-synthesis/SKILL.md) |
 | [risk-assessment](.opencode/skills/risk-assessment/SKILL.md) |
+| [scheduling-automation](.opencode/skills/scheduling-automation/SKILL.md) |
 | [security-awareness](.opencode/skills/security-awareness/SKILL.md) |
 | [self-improvement](.opencode/skills/self-improvement/SKILL.md) |
 | [subagent-orchestration](.opencode/skills/subagent-orchestration/SKILL.md) |
+| [telegram-bot-advanced](.opencode/skills/telegram-bot-advanced/SKILL.md) |
 | [telegram-channel](.opencode/skills/telegram-channel/SKILL.md) |
+| [telegram-reactions](.opencode/skills/telegram-reactions/SKILL.md) |
 | [testing-strategy](.opencode/skills/testing-strategy/SKILL.md) |
 | [token-economy](.opencode/skills/token-economy/SKILL.md) |
 | [tool-routing](.opencode/skills/tool-routing/SKILL.md) |
 | [verification-first](.opencode/skills/verification-first/SKILL.md) |
+| [webhook-engineering](.opencode/skills/webhook-engineering/SKILL.md) |
 
 ## Core principles
 
@@ -106,7 +116,7 @@ Then copy `opencode.json` and `AGENTS.md` into your project and edit: pick your 
 
 ## Telegram
 
-See [channels/telegram/README.md](channels/telegram/README.md) and [docs/telegram.md](docs/telegram.md). 44 commands, reactions, profile (name/about/description/photo) from code, webhook/polling/proxy connection options. Allowlist your numeric ID; an open bot wired to a coding agent is remote code execution.
+See [channels/telegram/README.md](channels/telegram/README.md) and [docs/telegram.md](docs/telegram.md). 53 commands, reactions, profile (name/about/description/photo) from code, webhook/polling/proxy connection options. Allowlist your numeric ID; an open bot wired to a coding agent is remote code execution.
 
 ## License
 

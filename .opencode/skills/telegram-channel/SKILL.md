@@ -15,7 +15,7 @@ Setup and command reference: `channels/telegram/README.md`,
 - Keep `opencode serve` on localhost or behind `OPENCODE_SERVER_PASSWORD`.
 - `/shell` stays off unless `TELEGRAM_ALLOW_SHELL=1` is a deliberate choice.
 
-## Commands (44)
+## Commands (53)
 Plain message = task. Registry in `bot.py:COMMANDS` drives /help,
 `setMyCommands` menu (en + Hinglish), and dispatch — add commands there.
 - General: /start /help /menu /ping /whoami /botinfo /setname /version
@@ -27,6 +27,10 @@ Plain message = task. Registry in `bot.py:COMMANDS` drives /help,
 - Settings: /notify /quiet /settings
 - Profile: /about /setabout /setdescription /setphoto /delphoto
 - Connection: /connection /reconnect /announce
+- Files/tasks: /file /export /tasks /stats /remind /reminders /pin /unpin /search;
+  incoming media downloads to the inbox and runs with its caption;
+  inline mode (@Bot query), forum topics, rate limit, audit log, live
+  progress message editing
 Inline button menu via /menu (callback_query).
 
 ## Names & bot profile
