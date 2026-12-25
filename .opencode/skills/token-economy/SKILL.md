@@ -31,3 +31,9 @@ Any task with files, logs, search results, or long history.
 
 ## Example
 Bad: read 4,000-line log. Good: `grep -i error log | tail -20`.
+
+## Hard caps (audit-proven)
+- Context: fresh session per big task, compact to continue — re-reading a
+  huge cached context every call dwarfs all other costs.
+- Tool output <= ~8-10KB; >30KB means the command was too broad.
+- Reasoning/output sized to the task; small model for cheap turns.

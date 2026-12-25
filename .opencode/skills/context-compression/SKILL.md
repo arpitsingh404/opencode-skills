@@ -28,3 +28,8 @@ History > ~50% window, handoffs, session restarts.
 
 ## Example
 `Sem5: email 19Dec + followup 23Dec, no reply. Jansunwai 40014726066633. Next: wait reply.`
+
+## When (do not wait for full)
+- Big task finished -> fresh session with a one-line state handoff.
+- Same task, context growing -> compact early; every extra call re-reads
+  the whole cached context, so late compaction pays the waste many times.

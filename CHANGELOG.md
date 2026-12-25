@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- token-waste-audit skill (69 total): fresh session/compact rule, 8-10KB tool-output cap + read slices, reasoning-low + small_model + trim always-on; compaction auto/prune in opencode.json, token-guard cap 20KB->10KB head+tail, install.sh --core (10 skills), scripts/token-audit.py, /tokens + docs/token-saving.md rewritten
 - 7 new skills (prompt-injection-defense, database-sql, docker-devops, ci-cd-automation, backup-recovery, self-update-doctor, frontend-ui) — 68 total
 - /doctor /update /security commands (12 total)
 - CI workflow, doctor.py health check, update.sh, uninstall.sh

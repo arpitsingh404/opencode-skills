@@ -1,4 +1,4 @@
-// Token guard: warn on huge tool outputs, block obvious secret leaks in bash.
+// Token guard: cap tool outputs at 10KB (head+tail), block obvious secret leaks in bash.
 export const TokenGuard = async () => ({
   "tool.execute.before": async (input: any, output: any) => {
     try {
@@ -10,7 +10,8 @@ export const TokenGuard = async () => ({
   "tool.execute.after": async (_input: any, output: any) => {
     try {
       const text = String(output?.output ?? "");
-      if (text.length > 20000) output.output = text.slice(0, 20000) + "\n[truncated by token-guard: " + text.length + " chars]";
+      const CAP = 10000; // audit rule: tool output <= ~8-10KB, >30KB is waste
+      if (text.length > CAP) output.output = text.slice(0, 7000) + "\n[truncated by token-guard: " + text.length + " chars, middle dropped — re-run narrower: grep/head/tail/read slice]\n" + text.slice(-2500);
     } catch {}
   },
 });
