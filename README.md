@@ -20,15 +20,16 @@
 
 ## What's inside
 
-- **61 skills** in `.opencode/skills/` — 40 core token-efficient playbooks + 10 OpenCode-advanced (agents, commands, MCP, hooks/plugins, memory, LSP, custom tools, Telegram channel, permissions, token saving) + 10 maximum-limit (Telegram bot advanced, reactions, webhooks, API resilience, file transfer, scheduling, observability, rate limiting, OpenCode serve API, release automation) + unsupported-file-handler (image/PDF/txt/docx/audio/archive → OCR/extract/convert, so even a text-only model can read them)
+- **68 skills** in `.opencode/skills/` — 40 core token-efficient playbooks + 10 OpenCode-advanced (agents, commands, MCP, hooks/plugins, memory, LSP, custom tools, Telegram channel, permissions, token saving) + 10 maximum-limit (Telegram bot advanced, reactions, webhooks, API resilience, file transfer, scheduling, observability, rate limiting, OpenCode serve API, release automation) + unsupported-file-handler (image/PDF/txt/docx/audio/archive → OCR/extract/convert) + 7 essentials (prompt-injection-defense, database-sql, docker-devops, ci-cd-automation, backup-recovery, self-update-doctor, frontend-ui)
 - **7 agents** in `.opencode/agents/` — planner, reviewer, debugger, researcher, security-auditor, token-optimizer, telegram-operator (least-privilege permissions)
-- **9 commands** in `.opencode/commands/` — /review /test /commit /explain /fix /ship /memory /tokens /telegram
+- **12 commands** in `.opencode/commands/` — /review /test /commit /explain /fix /ship /memory /tokens /telegram /doctor /update /security
 - **3 plugins/hooks** in `.opencode/plugins/` — token-guard (secret block + output cap), memory-capture, telegram-notify
 - **2 custom tools** in `.opencode/tools/` — token-counter, memory-search
 - **Example `opencode.json`** — model + small_model, permissions, MCP (disabled by default), LSP on
 - **Telegram channel** in `channels/telegram/` — full bot: 53 commands, inline menu, message reactions (👀→👨‍💻→👍), bot name/about/description/photo set from code, polling or webhook, proxy/local Bot API, OpenCode serve or CLI fallback (stdlib Python, no deps)
 - **Docs** in `docs/` — architecture, MCP, LSP, hooks, memory, token saving, file extraction
-- **Scripts** — `scripts/token-counter.py`, `scripts/skill-linter.py`, `scripts/extract-file.py` (stdlib-only extractor: PDF text, docx/xlsx/pptx/epub, image metadata + OCR hint, archives, binary strings)
+- **Scripts** — `scripts/token-counter.py`, `scripts/skill-linter.py`, `scripts/extract-file.py`, `scripts/doctor.py` (health check: counts, JSON, secret scan)
+- **Repo infra** — GitHub Actions CI (linter + bot tests + doctor + secret scan), `update.sh`, `uninstall.sh`, CHANGELOG/CONTRIBUTING/SECURITY, issue/PR templates
 
 ## Install
 
@@ -37,6 +38,9 @@ git clone https://github.com/arpitsingh404/opencode-skills
 cd opencode-skills
 ./install.sh            # global: ~/.config/opencode
 ./install.sh --project  # project: ./.opencode
+./update.sh             # safe update + reinstall + doctor
+python3 scripts/doctor.py  # health check
+./uninstall.sh          # remove
 ```
 
 **Automatic Telegram profile sync:** at the end of every install, `install.sh` syncs the Telegram bot's **name, about text, description, command menu (English + Hinglish), menu button and photo** from `channels/telegram/bot-profile.json` + `commands.json` — install or update the repo and the bot on Telegram changes to match, no BotFather steps. It needs `TELEGRAM_BOT_TOKEN` (env or `channels/telegram/.env`); without it the sync is skipped and the install still succeeds. Unchanged profile = no API calls (hash-checked). Flags: `--no-sync`, `--dry-run`, `--force-sync`; manual run: `python3 channels/telegram/sync_profile.py`.
@@ -49,15 +53,19 @@ Then copy `opencode.json` and `AGENTS.md` into your project and edit: pick your 
 |---|
 | [api-efficiency](.opencode/skills/api-efficiency/SKILL.md) |
 | [api-resilience](.opencode/skills/api-resilience/SKILL.md) |
+| [backup-recovery](.opencode/skills/backup-recovery/SKILL.md) |
 | [browser-efficiency](.opencode/skills/browser-efficiency/SKILL.md) |
+| [ci-cd-automation](.opencode/skills/ci-cd-automation/SKILL.md) |
 | [code-navigation](.opencode/skills/code-navigation/SKILL.md) |
 | [communication](.opencode/skills/communication/SKILL.md) |
 | [context-compression](.opencode/skills/context-compression/SKILL.md) |
 | [cost-aware-planning](.opencode/skills/cost-aware-planning/SKILL.md) |
 | [creativity](.opencode/skills/creativity/SKILL.md) |
 | [data-extraction](.opencode/skills/data-extraction/SKILL.md) |
+| [database-sql](.opencode/skills/database-sql/SKILL.md) |
 | [debugging](.opencode/skills/debugging/SKILL.md) |
 | [decision-frameworks](.opencode/skills/decision-frameworks/SKILL.md) |
+| [docker-devops](.opencode/skills/docker-devops/SKILL.md) |
 | [document-digest](.opencode/skills/document-digest/SKILL.md) |
 | [documentation](.opencode/skills/documentation/SKILL.md) |
 | [error-recovery](.opencode/skills/error-recovery/SKILL.md) |
@@ -65,6 +73,7 @@ Then copy `opencode.json` and `AGENTS.md` into your project and edit: pick your 
 | [fast-understanding](.opencode/skills/fast-understanding/SKILL.md) |
 | [file-system-mastery](.opencode/skills/file-system-mastery/SKILL.md) |
 | [file-transfer-automation](.opencode/skills/file-transfer-automation/SKILL.md) |
+| [frontend-ui](.opencode/skills/frontend-ui/SKILL.md) |
 | [git-workflow](.opencode/skills/git-workflow/SKILL.md) |
 | [incremental-learning](.opencode/skills/incremental-learning/SKILL.md) |
 | [knowledge-graph](.opencode/skills/knowledge-graph/SKILL.md) |
@@ -88,6 +97,7 @@ Then copy `opencode.json` and `AGENTS.md` into your project and edit: pick your 
 | [performance](.opencode/skills/performance/SKILL.md) |
 | [planning-horizon](.opencode/skills/planning-horizon/SKILL.md) |
 | [prompt-caching](.opencode/skills/prompt-caching/SKILL.md) |
+| [prompt-injection-defense](.opencode/skills/prompt-injection-defense/SKILL.md) |
 | [quality-gates](.opencode/skills/quality-gates/SKILL.md) |
 | [rate-limiting](.opencode/skills/rate-limiting/SKILL.md) |
 | [reasoning-patterns](.opencode/skills/reasoning-patterns/SKILL.md) |
@@ -98,6 +108,7 @@ Then copy `opencode.json` and `AGENTS.md` into your project and edit: pick your 
 | [scheduling-automation](.opencode/skills/scheduling-automation/SKILL.md) |
 | [security-awareness](.opencode/skills/security-awareness/SKILL.md) |
 | [self-improvement](.opencode/skills/self-improvement/SKILL.md) |
+| [self-update-doctor](.opencode/skills/self-update-doctor/SKILL.md) |
 | [subagent-orchestration](.opencode/skills/subagent-orchestration/SKILL.md) |
 | [telegram-bot-advanced](.opencode/skills/telegram-bot-advanced/SKILL.md) |
 | [telegram-channel](.opencode/skills/telegram-channel/SKILL.md) |
