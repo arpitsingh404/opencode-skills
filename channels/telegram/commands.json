@@ -1,0 +1,412 @@
+{
+  "bot_name": "OpenCode Assistant",
+  "short_description": "Control OpenCode from Telegram — run tasks, check status, get results.",
+  "description": "Your OpenCode coding agent on Telegram.\n\nSend any message and it runs as a task, or use the command menu: /run, /status, /sessions, /agents, /skills, /stop.\nReactions show progress: 👀 seen, 👨‍💻 working, 👍 done, 👎 error.\nPrivate bot — allowlisted users only.",
+  "commands": [
+    {
+      "command": "start",
+      "description": "Start the bot and show the menu",
+      "description_hi": "Bot shuru karo, menu dikhao",
+      "usage": "/start",
+      "category": "General"
+    },
+    {
+      "command": "help",
+      "description": "Show all commands",
+      "description_hi": "Saare commands dikhao",
+      "usage": "/help",
+      "category": "General"
+    },
+    {
+      "command": "menu",
+      "description": "Open the button menu",
+      "description_hi": "Button wala menu kholo",
+      "usage": "/menu",
+      "category": "General"
+    },
+    {
+      "command": "ping",
+      "description": "Check the bot is alive",
+      "description_hi": "Bot zinda hai ya nahi",
+      "usage": "/ping",
+      "category": "General"
+    },
+    {
+      "command": "whoami",
+      "description": "Your name, username and Telegram ID",
+      "description_hi": "Tumhara naam, username, ID",
+      "usage": "/whoami",
+      "category": "General"
+    },
+    {
+      "command": "botinfo",
+      "description": "Bot name, username and owner",
+      "description_hi": "Bot ka naam, username, owner",
+      "usage": "/botinfo",
+      "category": "General"
+    },
+    {
+      "command": "setname",
+      "description": "Rename the bot (allowlist only)",
+      "description_hi": "Bot ka naam badlo",
+      "usage": "/setname <name>",
+      "category": "General"
+    },
+    {
+      "command": "version",
+      "description": "Bot version and uptime",
+      "description_hi": "Bot version aur uptime",
+      "usage": "/version",
+      "category": "General"
+    },
+    {
+      "command": "status",
+      "description": "OpenCode server + session status",
+      "description_hi": "OpenCode server aur session status",
+      "usage": "/status",
+      "category": "OpenCode"
+    },
+    {
+      "command": "run",
+      "description": "Run a task in OpenCode",
+      "description_hi": "OpenCode me task chalao",
+      "usage": "/run <task>",
+      "category": "OpenCode"
+    },
+    {
+      "command": "ask",
+      "description": "Ask a question (same as plain message)",
+      "description_hi": "Sawaal poochho",
+      "usage": "/ask <question>",
+      "category": "OpenCode"
+    },
+    {
+      "command": "stop",
+      "description": "Stop the running task",
+      "description_hi": "Chalta task roko",
+      "usage": "/stop",
+      "category": "OpenCode"
+    },
+    {
+      "command": "new",
+      "description": "Start a fresh session",
+      "description_hi": "Naya session shuru karo",
+      "usage": "/new [title]",
+      "category": "Sessions"
+    },
+    {
+      "command": "sessions",
+      "description": "List recent sessions",
+      "description_hi": "Recent sessions ki list",
+      "usage": "/sessions",
+      "category": "Sessions"
+    },
+    {
+      "command": "session",
+      "description": "Switch to a session by id",
+      "description_hi": "Session id se switch karo",
+      "usage": "/session <id>",
+      "category": "Sessions"
+    },
+    {
+      "command": "history",
+      "description": "Last messages of this session",
+      "description_hi": "Session ke aakhri messages",
+      "usage": "/history",
+      "category": "Sessions"
+    },
+    {
+      "command": "agents",
+      "description": "List agents (planner, reviewer, ...)",
+      "description_hi": "Agents ki list",
+      "usage": "/agents",
+      "category": "Agents & models"
+    },
+    {
+      "command": "agent",
+      "description": "Use an agent for this chat",
+      "description_hi": "Is chat ke liye agent chuno",
+      "usage": "/agent <name>",
+      "category": "Agents & models"
+    },
+    {
+      "command": "models",
+      "description": "Show configured model info",
+      "description_hi": "Model ki jaankari",
+      "usage": "/models",
+      "category": "Agents & models"
+    },
+    {
+      "command": "model",
+      "description": "Set model provider/model for this chat",
+      "description_hi": "Chat ka model set karo",
+      "usage": "/model <provider/model>",
+      "category": "Agents & models"
+    },
+    {
+      "command": "skills",
+      "description": "List installed skills",
+      "description_hi": "Installed skills ki list",
+      "usage": "/skills",
+      "category": "Skills & commands"
+    },
+    {
+      "command": "oc",
+      "description": "Run an OpenCode slash command",
+      "description_hi": "OpenCode slash command chalao",
+      "usage": "/oc <command> [args]",
+      "category": "Skills & commands"
+    },
+    {
+      "command": "review",
+      "description": "Review current changes",
+      "description_hi": "Changes review karo",
+      "usage": "/review",
+      "category": "Skills & commands"
+    },
+    {
+      "command": "test",
+      "description": "Run tests",
+      "description_hi": "Tests chalao",
+      "usage": "/test",
+      "category": "Skills & commands"
+    },
+    {
+      "command": "commit",
+      "description": "Draft a commit",
+      "description_hi": "Commit banao",
+      "usage": "/commit",
+      "category": "Skills & commands"
+    },
+    {
+      "command": "explain",
+      "description": "Explain code or a topic",
+      "description_hi": "Code/topic samjhao",
+      "usage": "/explain <topic>",
+      "category": "Skills & commands"
+    },
+    {
+      "command": "fix",
+      "description": "Fix a bug",
+      "description_hi": "Bug fix karo",
+      "usage": "/fix <bug>",
+      "category": "Skills & commands"
+    },
+    {
+      "command": "ship",
+      "description": "Ship checklist",
+      "description_hi": "Ship checklist",
+      "usage": "/ship",
+      "category": "Skills & commands"
+    },
+    {
+      "command": "memory",
+      "description": "Show/save memory notes",
+      "description_hi": "Memory notes",
+      "usage": "/memory",
+      "category": "Skills & commands"
+    },
+    {
+      "command": "tokens",
+      "description": "Token usage tips/report",
+      "description_hi": "Token report",
+      "usage": "/tokens",
+      "category": "Skills & commands"
+    },
+    {
+      "command": "shell",
+      "description": "Run a shell command (off by default)",
+      "description_hi": "Shell command (default band)",
+      "usage": "/shell <cmd>",
+      "category": "Advanced"
+    },
+    {
+      "command": "react",
+      "description": "React to a replied message",
+      "description_hi": "Reply kiye message par reaction",
+      "usage": "/react <emoji>",
+      "category": "Reactions"
+    },
+    {
+      "command": "reactions",
+      "description": "Reaction meanings",
+      "description_hi": "Reactions ka matlab",
+      "usage": "/reactions",
+      "category": "Reactions"
+    },
+    {
+      "command": "notify",
+      "description": "Turn task-done alerts on",
+      "description_hi": "Task-done alert on",
+      "usage": "/notify",
+      "category": "Settings"
+    },
+    {
+      "command": "quiet",
+      "description": "Turn task-done alerts off",
+      "description_hi": "Task-done alert off",
+      "usage": "/quiet",
+      "category": "Settings"
+    },
+    {
+      "command": "settings",
+      "description": "Show this chat's settings",
+      "description_hi": "Chat settings dikhao",
+      "usage": "/settings",
+      "category": "Settings"
+    },
+    {
+      "command": "about",
+      "description": "Bot about text (name, description)",
+      "description_hi": "Bot ke baare me",
+      "usage": "/about",
+      "category": "Profile"
+    },
+    {
+      "command": "setabout",
+      "description": "Set bot short description (about)",
+      "description_hi": "Bot about text set karo",
+      "usage": "/setabout <text>",
+      "category": "Profile"
+    },
+    {
+      "command": "setdescription",
+      "description": "Set bot long description",
+      "description_hi": "Bot description set karo",
+      "usage": "/setdescription <text>",
+      "category": "Profile"
+    },
+    {
+      "command": "setphoto",
+      "description": "Set bot profile photo (reply to a photo)",
+      "description_hi": "Bot photo set karo (photo par reply)",
+      "usage": "/setphoto",
+      "category": "Profile"
+    },
+    {
+      "command": "delphoto",
+      "description": "Remove bot profile photo",
+      "description_hi": "Bot photo hatao",
+      "usage": "/delphoto",
+      "category": "Profile"
+    },
+    {
+      "command": "connection",
+      "description": "Connection mode and health",
+      "description_hi": "Connection mode aur health",
+      "usage": "/connection",
+      "category": "Connection"
+    },
+    {
+      "command": "reconnect",
+      "description": "Re-check OpenCode + Telegram connection",
+      "description_hi": "Connection dobara check karo",
+      "usage": "/reconnect",
+      "category": "Connection"
+    },
+    {
+      "command": "announce",
+      "description": "Send a message to all allowlisted chats",
+      "description_hi": "Sab chats ko message bhejo",
+      "usage": "/announce <text>",
+      "category": "Connection"
+    }
+  ],
+  "reactions": {
+    "lifecycle": {
+      "seen": "👀",
+      "queued": "🤔",
+      "working": "👨‍💻",
+      "writing": "✍",
+      "done": "👍",
+      "great": "🔥",
+      "error": "👎",
+      "stopped": "🫡",
+      "denied": "🙈"
+    },
+    "user_reaction_actions": {
+      "👍": "approve",
+      "❤": "approve",
+      "🔥": "approve",
+      "🎉": "approve",
+      "👎": "reject",
+      "🤔": "explain",
+      "👀": "status",
+      "🫡": "stop"
+    },
+    "allowed_emoji": [
+      "☃",
+      "⚡",
+      "✍",
+      "❤",
+      "❤‍🔥",
+      "🆒",
+      "🌚",
+      "🌭",
+      "🍌",
+      "🍓",
+      "🍾",
+      "🎃",
+      "🎄",
+      "🎅",
+      "🎉",
+      "🏆",
+      "🐳",
+      "👀",
+      "👌",
+      "👍",
+      "👎",
+      "👏",
+      "👨‍💻",
+      "👻",
+      "👾",
+      "💅",
+      "💊",
+      "💋",
+      "💔",
+      "💘",
+      "💩",
+      "💯",
+      "🔥",
+      "🕊",
+      "🖕",
+      "🗿",
+      "😁",
+      "😇",
+      "😈",
+      "😍",
+      "😎",
+      "😐",
+      "😘",
+      "😢",
+      "😨",
+      "😭",
+      "😱",
+      "😴",
+      "🙈",
+      "🙉",
+      "🙊",
+      "🙏",
+      "🤓",
+      "🤔",
+      "🤗",
+      "🤝",
+      "🤡",
+      "🤣",
+      "🤨",
+      "🤩",
+      "🤪",
+      "🤬",
+      "🤮",
+      "🤯",
+      "🤷",
+      "🤷‍♀",
+      "🤷‍♂",
+      "🥰",
+      "🥱",
+      "🥴",
+      "🦄",
+      "🫡"
+    ]
+  }
+}

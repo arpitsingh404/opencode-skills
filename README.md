@@ -26,7 +26,7 @@
 - **3 plugins/hooks** in `.opencode/plugins/` — token-guard (secret block + output cap), memory-capture, telegram-notify
 - **2 custom tools** in `.opencode/tools/` — token-counter, memory-search
 - **Example `opencode.json`** — model + small_model, permissions, MCP (disabled by default), LSP on
-- **Telegram channel** in `channels/telegram/` — allowlisted bot bridge (stdlib Python, no deps)
+- **Telegram channel** in `channels/telegram/` — full bot: 44 commands, inline menu, message reactions (👀→👨‍💻→👍), bot name/about/description/photo set from code, polling or webhook, proxy/local Bot API, OpenCode serve or CLI fallback (stdlib Python, no deps)
 - **Docs** in `docs/` — architecture, MCP, LSP, hooks, memory, token saving
 - **Scripts** — `scripts/token-counter.py`, `scripts/skill-linter.py`
 
@@ -106,7 +106,7 @@ Then copy `opencode.json` and `AGENTS.md` into your project and edit: pick your 
 
 ## Telegram
 
-See [channels/telegram/README.md](channels/telegram/README.md). Allowlist your numeric ID; an open bot wired to a coding agent is remote code execution.
+See [channels/telegram/README.md](channels/telegram/README.md) and [docs/telegram.md](docs/telegram.md). 44 commands, reactions, profile (name/about/description/photo) from code, webhook/polling/proxy connection options. Allowlist your numeric ID; an open bot wired to a coding agent is remote code execution.
 
 ## License
 
