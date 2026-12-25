@@ -110,7 +110,7 @@ def resolve_photo_path(path):
 def prepare_photo(path):
     """Return a Telegram-ready profile photo path.
 
-    Telegram wants a static JPG/PNG. The repo banner is a wide .webp, so
+    Telegram wants a static JPG/PNG. The bot image is a square .webp, so
     convert it to a centre-cropped square 512x512 JPG automatically:
     Pillow if available, else ffmpeg, else the generated gradient PNG
     from make_profile_image.py (stdlib only). JPG/PNG pass through.

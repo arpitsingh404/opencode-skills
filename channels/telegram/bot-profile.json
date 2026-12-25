@@ -3,7 +3,7 @@
   "name": "OpenCode Assistant",
   "short_description": "Control OpenCode from Telegram — run tasks, check status, get results.",
   "description": "Your OpenCode coding agent on Telegram.\n\nSend any message and it runs as a task, or use the command menu: /run, /status, /sessions, /agents, /skills, /stop.\nReactions show progress: 👀 seen, 👨‍💻 working, 👍 done, 👎 error.\nPrivate bot — allowlisted users only.\n\nGitHub: https://github.com/arpitsingh404/opencode-skills",
-  "photo": "../../assets/opencode-skills-banner.webp",
+  "photo": "../../assets/telegram-bot-profile.webp",
   "menu_button": {
     "type": "commands"
   },
@@ -12,13 +12,13 @@
     "hi"
   ],
   "commands_file": "commands.json",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "github_url": "https://github.com/arpitsingh404/opencode-skills",
   "auto_update": {
     "enabled": true,
     "github_url": "https://github.com/arpitsingh404/opencode-skills",
-    "note": "install.sh / update.sh syncs name, about, description (with GitHub URL, no email), commands, menu and profile photo (auto-converted square JPG from assets/opencode-skills-banner.webp) to Telegram automatically when TELEGRAM_BOT_TOKEN is set.",
-    "photo": "../../assets/opencode-skills-banner.webp"
+    "note": "install.sh / update.sh syncs name, about, description (with GitHub URL, no email), commands, menu and profile photo (dedicated square bot image assets/telegram-bot-profile.webp, auto-converted to JPG; README banner assets/opencode-skills-banner.webp is separate) to Telegram automatically when TELEGRAM_BOT_TOKEN is set.",
+    "photo": "../../assets/telegram-bot-profile.webp"
   },
   "owner_name": "Arpit Singh"
 }

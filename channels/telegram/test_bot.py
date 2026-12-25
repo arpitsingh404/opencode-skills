@@ -103,10 +103,10 @@ def test_sync_profile_plan_and_idempotency():
     methods = [m for m, _ in plan]
     assert methods[:3] == ["setMyName", "setMyShortDescription", "setMyDescription"]
     assert methods.count("setMyCommands") == 6  # default+en+hi, each x2 scopes
-    # profile photo auto-set from the repo banner, last call
+    # profile photo auto-set from the dedicated square bot image, last call
     assert methods[-2] == "setChatMenuButton"
     assert methods[-1] == "setMyProfilePhoto"
-    assert plan[-1][1]["photo_path"].endswith("assets/opencode-skills-banner.webp")
+    assert plan[-1][1]["photo_path"].endswith("assets/telegram-bot-profile.webp")
     assert os.path.exists(sync.resolve_photo_path(plan[-1][1]["photo_path"]))
     prepared = sync.prepare_photo(plan[-1][1]["photo_path"])
     assert prepared.lower().endswith((".jpg", ".jpeg", ".png"))

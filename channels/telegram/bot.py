@@ -96,8 +96,9 @@ _BOT_DIR = os.path.dirname(os.path.abspath(__file__))
 BOT_PHOTO = os.environ.get("TELEGRAM_BOT_PHOTO", _PROFILE.get("photo", "") or "")
 if BOT_PHOTO and not os.path.isabs(BOT_PHOTO) and not os.path.exists(BOT_PHOTO):
     BOT_PHOTO = os.path.normpath(os.path.join(_BOT_DIR, BOT_PHOTO))
-# Default: repo banner (assets/opencode-skills-banner.webp) from
-# bot-profile.json — auto-set as the bot profile photo on startup.
+# Default: dedicated square bot image (assets/telegram-bot-profile.webp)
+# from bot-profile.json — auto-set as the bot profile photo on startup.
+# (The README banner assets/opencode-skills-banner.webp is separate.)
 TG_RETRIES = int(os.environ.get("TELEGRAM_RETRIES", "3"))
 INBOX_DIR = os.environ.get("TELEGRAM_INBOX_DIR", "inbox")
 FILE_ROOT = os.path.abspath(os.environ.get("TELEGRAM_FILE_ROOT", "."))

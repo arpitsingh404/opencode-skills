@@ -35,8 +35,8 @@ Settings, Profile, Connection. Plain text (non-command) runs as a task;
 On startup (unless `TELEGRAM_SET_PROFILE=0`) the bot calls `getMe`,
 `setMyName`, `setMyShortDescription`, `setMyDescription`,
 `setMyCommands`, `setChatMenuButton`, and `setMyProfilePhoto` with the
-repo banner (`assets/opencode-skills-banner.webp` in `bot-profile.json`,
-auto-converted to a square JPG; `TELEGRAM_BOT_PHOTO` overrides). The same fields are editable
+dedicated square bot image (`assets/telegram-bot-profile.webp` in `bot-profile.json`,
+auto-converted to JPG; the README banner is separate; `TELEGRAM_BOT_PHOTO` overrides). The same fields are editable
 live from chat: `/setname`, `/setabout`, `/setdescription`, `/setphoto`
 (reply to a photo; the bot downloads it via `getFile` and re-uploads),
 `/delphoto`. `make_profile_image.py` generates a 512×512 PNG with only
@@ -72,4 +72,4 @@ because that is what it is.
 
 ## Automatic profile sync on install
 
-`channels/telegram/bot-profile.json` (name/about/description/menu/photo — photo auto-set from `assets/opencode-skills-banner.webp`, no email in the profile) + `commands.json` (53 commands, en+hi) are synced to Telegram automatically at the end of every `./install.sh` via `channels/telegram/sync_profile.py`. No token = skip (install still succeeds); unchanged hash = no API calls. `--no-sync` / `--dry-run` / `--force-sync` flags; env overrides win over the file.
+`channels/telegram/bot-profile.json` (name/about/description/menu/photo — photo auto-set from `assets/telegram-bot-profile.webp`, no email in the profile) + `commands.json` (53 commands, en+hi) are synced to Telegram automatically at the end of every `./install.sh` via `channels/telegram/sync_profile.py`. No token = skip (install still succeeds); unchanged hash = no API calls. `--no-sync` / `--dry-run` / `--force-sync` flags; env overrides win over the file.

@@ -31,7 +31,7 @@ description, menu button and photo; `commands.json` holds the command
 menu. Every `./install.sh` run ends by syncing both to Telegram
 (`sync_profile.py`: `setMyName`, `setMyShortDescription`,
 `setMyDescription`, `setMyCommands` en+hi, `setChatMenuButton`, and the
-profile photo auto-set from `../../assets/opencode-skills-banner.webp`
+profile photo auto-set from `../../assets/telegram-bot-profile.webp` (dedicated square bot image; README banner separate)
 (converted to a square JPG during sync) — so installing/updating this repo automatically changes the bot's
 name/about/description/commands on Telegram to match the repo. Token is
 read from `TELEGRAM_BOT_TOKEN` or `.env` here; without it the sync is
@@ -173,7 +173,7 @@ Everything BotFather does, from code or chat:
 | Name | `setMyName` | `TELEGRAM_BOT_NAME` | `/setname <name>` |
 | About (short, ≤120) | `setMyShortDescription` | `TELEGRAM_BOT_SHORT_DESCRIPTION` | `/setabout <text>` |
 | Description (≤512) | `setMyDescription` | `TELEGRAM_BOT_DESCRIPTION` | `/setdescription <text>` |
-| Profile photo | `setMyProfilePhoto` | auto: `assets/opencode-skills-banner.webp` from `bot-profile.json`; override `TELEGRAM_BOT_PHOTO=/path/img.png` | `/setphoto` (reply to a photo), `/delphoto` |
+| Profile photo | `setMyProfilePhoto` | auto: `assets/telegram-bot-profile.webp` from `bot-profile.json`; override `TELEGRAM_BOT_PHOTO=/path/img.png` | `/setphoto` (reply to a photo), `/delphoto` |
 | Command menu | `setMyCommands` | automatic (en + hi) | — |
 | Menu button | `setChatMenuButton` | automatic | — |
 
