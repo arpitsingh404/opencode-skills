@@ -2,7 +2,7 @@
   "_comment": "Single source of truth for the Telegram bot profile. install.sh syncs this to Telegram automatically (name/about/description/commands/menu/photo) when TELEGRAM_BOT_TOKEN is set; bot.py also loads it at startup. Env vars TELEGRAM_BOT_NAME / _SHORT_DESCRIPTION / _DESCRIPTION / _PHOTO override these values. Commands come from commands.json (generated from bot.py COMMANDS registry).",
   "name": "OpenCode Assistant",
   "short_description": "Control OpenCode from Telegram — run tasks, check status, get results.",
-  "description": "Your OpenCode coding agent on Telegram.\n\nSend any message and it runs as a task, or use the command menu: /run, /status, /sessions, /agents, /skills, /stop.\nReactions show progress: 👀 seen, 👨‍💻 working, 👍 done, 👎 error.\nPrivate bot — allowlisted users only.",
+  "description": "Your OpenCode coding agent on Telegram.\n\nSend any message and it runs as a task, or use the command menu: /run, /status, /sessions, /agents, /skills, /stop.\nReactions show progress: 👀 seen, 👨‍💻 working, 👍 done, 👎 error.\nPrivate bot — allowlisted users only.\n\nGitHub: https://github.com/arpitsingh404/opencode-skills\nEmail: arpu120326@gmail.com",
   "photo": "",
   "menu_button": {
     "type": "commands"
@@ -12,5 +12,14 @@
     "hi"
   ],
   "commands_file": "commands.json",
-  "version": "3.0.0"
+  "version": "3.0.1",
+  "github_url": "https://github.com/arpitsingh404/opencode-skills",
+  "owner_email": "arpu120326@gmail.com",
+  "auto_update": {
+    "enabled": true,
+    "email": "arpu120326@gmail.com",
+    "github_url": "https://github.com/arpitsingh404/opencode-skills",
+    "note": "install.sh / update.sh syncs name, about, description (with GitHub URL + email), commands, menu and photo to Telegram automatically when TELEGRAM_BOT_TOKEN is set."
+  },
+  "owner_name": "Arpit Singh"
 }

@@ -1,5 +1,7 @@
 <div align="center">
 
+[![OpenCode Skills — 69 skills, Telegram bot, token saving](assets/opencode-skills-banner.webp)](https://github.com/arpitsingh404/opencode-skills)
+
 # OpenCode Skills
 
 ### Advanced token-efficient skills, agents, commands, MCP, hooks & channels for OpenCode
@@ -12,7 +14,7 @@
 <img src="https://img.shields.io/github/stars/arpitsingh404/opencode-skills?style=for-the-badge&color=FF2D87"/>
 </p>
 
-[Website](https://insafelabs.in) · [GitHub](https://github.com/arpitsingh404) · [muse-skills](https://github.com/arpitsingh404/muse-skills)
+[Website](https://insafelabs.in) · [GitHub repo](https://github.com/arpitsingh404/opencode-skills) · [GitHub profile](https://github.com/arpitsingh404) · [muse-skills](https://github.com/arpitsingh404/muse-skills)
 
 </div>
 
@@ -44,7 +46,7 @@ python3 scripts/doctor.py  # health check
 ./uninstall.sh          # remove
 ```
 
-**Automatic Telegram profile sync:** at the end of every install, `install.sh` syncs the Telegram bot's **name, about text, description, command menu (English + Hinglish), menu button and photo** from `channels/telegram/bot-profile.json` + `commands.json` — install or update the repo and the bot on Telegram changes to match, no BotFather steps. It needs `TELEGRAM_BOT_TOKEN` (env or `channels/telegram/.env`); without it the sync is skipped and the install still succeeds. Unchanged profile = no API calls (hash-checked). Flags: `--no-sync`, `--dry-run`, `--force-sync`; manual run: `python3 channels/telegram/sync_profile.py`.
+**Automatic Telegram profile sync:** at the end of every install, `install.sh` syncs the Telegram bot's **name, about text, description, command menu (English + Hinglish), menu button and photo** from `channels/telegram/bot-profile.json` + `commands.json` — install or update the repo and the bot on Telegram changes to match, no BotFather steps. It needs `TELEGRAM_BOT_TOKEN` (env or `channels/telegram/.env`); without it the sync is skipped and the install still succeeds. Unchanged profile = no API calls (hash-checked). Flags: `--no-sync`, `--dry-run`, `--force-sync`; manual run: `python3 channels/telegram/sync_profile.py`. Bot auto-update contact email: [arpu120326@gmail.com](mailto:arpu120326@gmail.com) (set in `channels/telegram/bot-profile.json` as `owner_email` / `auto_update.email`, env override `TELEGRAM_OWNER_EMAIL`).
 
 Then copy `opencode.json` and `AGENTS.md` into your project and edit: pick your model, enable only the MCP servers you need.
 
