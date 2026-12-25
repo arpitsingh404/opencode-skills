@@ -1,6 +1,6 @@
 <div align="center">
 
-[![OpenCode Skills — 69 skills, Telegram bot, token saving](assets/opencode-skills-banner.webp)](https://github.com/arpitsingh404/opencode-skills)
+[![OpenCode Skills — 70 skills, Telegram bot, token saving](assets/opencode-skills-banner.webp)](https://github.com/arpitsingh404/opencode-skills)
 
 # OpenCode Skills
 
@@ -22,13 +22,13 @@
 
 ## What's inside
 
-- **69 skills** in `.opencode/skills/` — 40 core token-efficient playbooks + 10 OpenCode-advanced (agents, commands, MCP, hooks/plugins, memory, LSP, custom tools, Telegram channel, permissions, token saving) + 10 maximum-limit (Telegram bot advanced, reactions, webhooks, API resilience, file transfer, scheduling, observability, rate limiting, OpenCode serve API, release automation) + unsupported-file-handler (image/PDF/txt/docx/audio/archive → OCR/extract/convert) + 7 essentials (prompt-injection-defense, database-sql, docker-devops, ci-cd-automation, backup-recovery, self-update-doctor, frontend-ui) + token-waste-audit (fresh session/compact, 8-10KB output cap, reasoning-low/small_model/trim always-on)
+- **70 skills** in `.opencode/skills/` — 40 core token-efficient playbooks + 10 OpenCode-advanced (agents, commands, MCP, hooks/plugins, memory, LSP, custom tools, Telegram channel, permissions, token saving) + 10 maximum-limit (Telegram bot advanced, reactions, webhooks, API resilience, file transfer, scheduling, observability, rate limiting, OpenCode serve API, release automation) + unsupported-file-handler (image/PDF/txt/docx/audio/archive → OCR/extract/convert) + 7 essentials (prompt-injection-defense, database-sql, docker-devops, ci-cd-automation, backup-recovery, self-update-doctor, frontend-ui) + token-waste-audit (fresh session/compact, 8-10KB output cap, reasoning-low/small_model/trim always-on) + headless-daemon (bot works with web dashboard closed: serve autostart + daemon/systemd/pm2/docker)
 - **7 agents** in `.opencode/agents/` — planner, reviewer, debugger, researcher, security-auditor, token-optimizer, telegram-operator (least-privilege permissions)
 - **12 commands** in `.opencode/commands/` — /review /test /commit /explain /fix /ship /memory /tokens /telegram /doctor /update /security
 - **3 plugins/hooks** in `.opencode/plugins/` — token-guard (secret block + 10KB head+tail output cap), memory-capture, telegram-notify
 - **2 custom tools** in `.opencode/tools/` — token-counter, memory-search
 - **Example `opencode.json`** — model + small_model, auto-compaction+prune, permissions, MCP (disabled by default), LSP on
-- **Telegram channel** in `channels/telegram/` — full bot: 53 commands, inline menu, message reactions (👀→👨‍💻→👍), bot name/about/description/photo set from code, polling or webhook, proxy/local Bot API, OpenCode serve or CLI fallback (stdlib Python, no deps)
+- **Telegram channel** in `channels/telegram/` — full bot: 53 commands, inline menu, message reactions (👀→👨‍💻→👍), bot name/about/description/photo set from code, polling or webhook, proxy/local Bot API, OpenCode headless serve autostart + CLI fallback — **web dashboard band ho tab bhi bot chalta hai** (daemon/systemd/pm2/docker in `deploy/`, stdlib Python, no deps)
 - **Docs** in `docs/` — architecture, MCP, LSP, hooks, memory, token saving, file extraction
 - **Scripts** — `scripts/token-counter.py`, `scripts/token-audit.py` (always-on overhead + >30KB files), `scripts/skill-linter.py`, `scripts/extract-file.py`, `scripts/doctor.py` (health check: counts, JSON, secret scan)
 - **Repo infra** — GitHub Actions CI (linter + bot tests + doctor + secret scan), `update.sh`, `uninstall.sh`, CHANGELOG/CONTRIBUTING/SECURITY, issue/PR templates
@@ -78,6 +78,7 @@ Then copy `opencode.json` and `AGENTS.md` into your project and edit: pick your 
 | [file-transfer-automation](.opencode/skills/file-transfer-automation/SKILL.md) |
 | [frontend-ui](.opencode/skills/frontend-ui/SKILL.md) |
 | [git-workflow](.opencode/skills/git-workflow/SKILL.md) |
+| [headless-daemon](.opencode/skills/headless-daemon/SKILL.md) |
 | [incremental-learning](.opencode/skills/incremental-learning/SKILL.md) |
 | [knowledge-graph](.opencode/skills/knowledge-graph/SKILL.md) |
 | [learning-acceleration](.opencode/skills/learning-acceleration/SKILL.md) |

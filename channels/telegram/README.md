@@ -15,14 +15,16 @@ reaction change 👀 → 👨‍💻 → 👍, get the result in chat. Stdlib-on
    cd channels/telegram
    cp .env.example .env   # fill TELEGRAM_BOT_TOKEN + TELEGRAM_ALLOWED_IDS
    ```
-4. **Start OpenCode server** (localhost only):
+4. **Run it headless** (web dashboard/browser band ho tab bhi bot chalega):
    ```bash
-   opencode serve            # http://127.0.0.1:4096
+   python3 daemon.py   # supervises headless `opencode serve` + bot, auto-restart
    ```
-5. **Run the bot**:
-   ```bash
-   set -a; . ./.env; python3 bot.py
-   ```
+   Or just `python3 bot.py` — with `OPENCODE_AUTOSTART=1` (default) the bot
+   spawns headless serve itself when down, CLI fallback if that fails.
+   Boot autostart: `bash ../../deploy/systemd/install-systemd.sh`,
+   pm2: `pm2 start ../../deploy/pm2/ecosystem.config.cjs`,
+   Docker: `docker compose -f ../../deploy/docker/docker-compose.yml up -d`.
+   See [docs/headless-daemon.md](../../docs/headless-daemon.md).
 6. Open your bot in Telegram and send `/start`.
 
 **Automatic profile sync (install = update):** `bot-profile.json` in this

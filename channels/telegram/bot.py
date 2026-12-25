@@ -49,6 +49,22 @@ def _load_bot_profile():
 
 
 _PROFILE = _load_bot_profile()
+def _load_dotenv():
+    """Load channels/telegram/.env (env vars already set win).
+    Makes systemd/pm2/docker/daemon autostart work with no shell sourcing,
+    and no web dashboard needed."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+    try:
+        for line in open(path):
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+    except OSError:
+        pass
+
+
+_load_dotenv()
 BOT_NAME = os.environ.get("TELEGRAM_BOT_NAME",
                           _PROFILE.get("name", "OpenCode Assistant"))
 BOT_SHORT_DESCRIPTION = os.environ.get(
@@ -90,8 +106,9 @@ TELEGRAM_PROXY = os.environ.get("TELEGRAM_PROXY", "")  # http://user:pass@host:p
 WEBHOOK_URL = os.environ.get("TELEGRAM_WEBHOOK_URL", "")  # public https URL
 WEBHOOK_PORT = int(os.environ.get("TELEGRAM_WEBHOOK_PORT", "8443"))
 WEBHOOK_SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "")
-OPENCODE_MODE = os.environ.get("OPENCODE_MODE", "serve").lower()  # serve | cli | auto
+OPENCODE_MODE = os.environ.get("OPENCODE_MODE", "auto").lower()  # auto: headless serve, CLI fallback — web dashboard NOT needed  # serve | cli | auto
 OPENCODE_BIN = os.environ.get("OPENCODE_BIN", "opencode")
+OPENCODE_AUTOSTART = os.environ.get("OPENCODE_AUTOSTART", "1") == "1"  # spawn headless `opencode serve` if down
 _BOT_DIR = os.path.dirname(os.path.abspath(__file__))
 BOT_PHOTO = os.environ.get("TELEGRAM_BOT_PHOTO", _PROFILE.get("photo", "") or "")
 if BOT_PHOTO and not os.path.isabs(BOT_PHOTO) and not os.path.exists(BOT_PHOTO):
@@ -607,6 +624,57 @@ def oc_health():
         return None
 
 
+_serve_lock = threading.Lock()
+
+
+def serve_cmd():
+    """Headless serve command for OPENCODE_URL (localhost only)."""
+    from urllib.parse import urlparse
+    u = urlparse(OPENCODE_URL)
+    host = u.hostname or "127.0.0.1"
+    if host not in ("127.0.0.1", "localhost", "::1"):
+        return None  # never autostart a public-facing server
+    return [OPENCODE_BIN, "serve", "--hostname", host,
+            "--port", str(u.port or 4096)]
+
+
+def ensure_serve(wait=25):
+    """Bot works with the web dashboard closed: if no serve is up,
+    spawn one headless (detached, survives dashboard/browser close)
+    and wait for /global/health. Returns health dict or None."""
+    health = oc_health()
+    if health is not None or not OPENCODE_AUTOSTART or OPENCODE_MODE == "cli":
+        return health
+    cmd = serve_cmd()
+    if not cmd:
+        return None
+    with _serve_lock:
+        if oc_health() is not None:
+            return oc_health()
+        log_path = os.environ.get(
+            "OPENCODE_SERVE_LOG",
+            os.path.expanduser("~/.local/state/opencode-serve.log"))
+        try:
+            os.makedirs(os.path.dirname(log_path), exist_ok=True)
+            log = open(log_path, "ab")
+        except OSError:
+            log = subprocess.DEVNULL
+        try:
+            subprocess.Popen(cmd, stdout=log, stderr=log,
+                             stdin=subprocess.DEVNULL, start_new_session=True)
+            print(f"[serve] autostarted headless: {' '.join(cmd)}")
+        except OSError as e:
+            print(f"[serve] autostart failed: {e}")
+            return None
+    deadline = time.time() + wait
+    while time.time() < deadline:
+        health = oc_health()
+        if health is not None:
+            return health
+        time.sleep(0.5)
+    return None
+
+
 def extract_text(result):
     """Pull assistant text out of an OpenCode message response."""
     if not isinstance(result, dict):
@@ -727,11 +795,11 @@ def run_task(chat, message_id, prompt, user):
 
         threading.Thread(target=_typing_loop, daemon=True).start()
         try:
-            if OPENCODE_MODE == "cli" or (OPENCODE_MODE == "auto" and oc_health() is None):
+            if OPENCODE_MODE == "cli" or (OPENCODE_MODE == "auto" and ensure_serve() is None):
                 send(chat, esc(run_via_cli(prompt, st)), reply_to=message_id)
                 react(chat, message_id, "done")
                 return
-            if oc_health() is None:
+            if ensure_serve() is None:
                 react(chat, message_id, "error")
                 send(chat, t("server_down", url=OPENCODE_URL), reply_to=message_id)
                 return
@@ -771,7 +839,7 @@ def run_oc_command(chat, message_id, command, arguments):
     react(chat, message_id, "working")
     typing(chat)
     try:
-        if oc_health() is None:
+        if ensure_serve() is None:
             react(chat, message_id, "error")
             send(chat, t("server_down", url=OPENCODE_URL), reply_to=message_id)
             return

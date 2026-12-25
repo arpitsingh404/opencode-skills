@@ -1,0 +1,26 @@
+# Headless autostart via Docker — bot keeps working with the web
+# dashboard closed, and restarts on crash / host reboot.
+#   docker compose -f deploy/docker/docker-compose.yml up -d --build
+services:
+  opencode-bot:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    container_name: opencode-bot
+    restart: unless-stopped
+    env_file:
+      - ../../channels/telegram/.env   # TELEGRAM_BOT_TOKEN + TELEGRAM_ALLOWED_IDS
+    environment:
+      OPENCODE_URL: http://127.0.0.1:4096
+      OPENCODE_MODE: auto
+      OPENCODE_AUTOSTART: "1"
+    volumes:
+      # Persist OpenCode auth/config + the workspace the agent works in.
+      - opencode-data:/root/.local/share/opencode
+      - opencode-config:/root/.config/opencode
+      # - /path/to/your/project:/workspace   # uncomment to give the bot a project
+    # No ports published: serve stays on container localhost, bot polls
+    # Telegram outbound. Nothing public, dashboard not required.
+volumes:
+  opencode-data:
+  opencode-config:

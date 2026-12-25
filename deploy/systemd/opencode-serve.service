@@ -1,0 +1,17 @@
+[Unit]
+Description=OpenCode headless server (API only, no web dashboard needed)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# install-systemd.sh rewrites __REPO__ and __OPENCODE_BIN__ for your machine
+WorkingDirectory=__REPO__
+ExecStart=__OPENCODE_BIN__ serve --hostname 127.0.0.1 --port 4096
+Restart=always
+RestartSec=3
+# Optional auth: uncomment and set the same password in channels/telegram/.env
+# Environment=OPENCODE_SERVER_PASSWORD=change-me
+
+[Install]
+WantedBy=default.target

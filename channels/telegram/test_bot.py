@@ -140,3 +140,18 @@ if __name__ == "__main__":
         fn()
         print("ok", fn.__name__)
     print("all telegram bot tests passed")
+
+
+def test_serve_cmd_headless_localhost_only():
+    # Dashboard band ho tab bhi bot headless serve autostart karega,
+    # lekin public URL par kabhi server spawn nahi karega.
+    assert bot.OPENCODE_MODE == "auto"
+    assert bot.OPENCODE_AUTOSTART is True
+    cmd = bot.serve_cmd()
+    assert cmd[1:] == ["serve", "--hostname", "127.0.0.1", "--port", "4096"]
+    old = bot.OPENCODE_URL
+    try:
+        bot.OPENCODE_URL = "http://0.0.0.0:4096"
+        assert bot.serve_cmd() is None
+    finally:
+        bot.OPENCODE_URL = old
