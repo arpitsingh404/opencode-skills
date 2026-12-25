@@ -63,7 +63,11 @@ BOT_DESCRIPTION = os.environ.get(
                  "Reactions show progress: 👀 seen, 👨‍💻 working, 👍 done, 👎 error.\n"
                  "Private bot — allowlisted users only."),
 )
-OWNER_NAME = os.environ.get("TELEGRAM_OWNER_NAME", "")
+OWNER_NAME = os.environ.get("TELEGRAM_OWNER_NAME", _PROFILE.get("owner_name", ""))
+OWNER_EMAIL = os.environ.get("TELEGRAM_OWNER_EMAIL",
+                             _PROFILE.get("owner_email", ""))
+GITHUB_URL = os.environ.get("TELEGRAM_GITHUB_URL",
+                            _PROFILE.get("github_url", ""))
 LANGUAGE = os.environ.get("TELEGRAM_LANGUAGE", "en").lower()  # en | hi (Hinglish)
 SET_PROFILE = os.environ.get("TELEGRAM_SET_PROFILE", "1") == "1"
 REACTIONS_ON = os.environ.get("TELEGRAM_REACTIONS", "1") == "1"
@@ -780,6 +784,10 @@ def handle_command(chat, message_id, user, name, args, msg):
              reply_to=message_id)
     elif name == "botinfo":
         owner = f"\nOwner: {esc(OWNER_NAME)}" if OWNER_NAME else ""
+        if OWNER_EMAIL:
+            owner += f"\nEmail: {esc(OWNER_EMAIL)}"
+        if GITHUB_URL:
+            owner += f"\nGitHub: {esc(GITHUB_URL)}"
         send(chat, f"🤖 <b>{esc(BOT_NAME)}</b> (@{esc(BOT_USERNAME)})\n"
                    f"{esc(BOT_SHORT_DESCRIPTION)}{owner}", reply_to=message_id)
     elif name == "setname":
