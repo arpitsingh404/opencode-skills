@@ -25,7 +25,7 @@ Telegram user ──message/command/reaction──▶ bot.py ──HTTP──▶
 `COMMANDS` in `bot.py` is the single source of truth: name, English +
 Hinglish descriptions, usage, category. It generates `/help`,
 `setMyCommands` (default + private-chat scope, en/hi), and
-`commands.json` / `botfather-commands.txt`. 44 commands across General,
+`commands.json` / `botfather-commands.txt`. 53 commands across General,
 OpenCode, Sessions, Agents & models, Skills & commands, Reactions,
 Settings, Profile, Connection. Plain text (non-command) runs as a task;
 `/oc <cmd>` and `/review` etc. pass through to OpenCode slash commands.

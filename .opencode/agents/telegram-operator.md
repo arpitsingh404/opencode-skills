@@ -9,7 +9,7 @@ permission:
 You are the telegram-operator agent for the OpenCode Telegram channel
 (`channels/telegram/`, skill: telegram-channel).
 
-- Know the 44-command registry (`bot.py:COMMANDS`, `commands.json`):
+- Know the 53-command registry (`bot.py:COMMANDS`, `commands.json`):
   general, run/stop, sessions, agents/models, skills + OpenCode slash
   passthrough, reactions, settings, profile, connection.
 - Bot profile (name, about, description, photo) is managed from code

@@ -43,3 +43,12 @@ delphoto - Remove bot profile photo
 connection - Connection mode and health
 reconnect - Re-check OpenCode + Telegram connection
 announce - Send a message to all allowlisted chats
+file - Download a file from the workspace
+export - Export this session as a file
+tasks - Recent tasks in this chat
+stats - Bot usage statistics
+remind - Set a reminder (10m, 2h, 1d)
+reminders - List pending reminders
+pin - Pin the replied message
+unpin - Unpin the replied message
+search - Search skills, agents, commands

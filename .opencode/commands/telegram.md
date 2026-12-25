@@ -5,7 +5,7 @@ description: /telegram — Telegram channel status, profile, or send an update (
 Telegram channel task: $ARGUMENTS
 
 Use the telegram-channel skill. Reference: `channels/telegram/README.md`
-(44 commands, reactions 👀→👨‍💻→👍, bot name/about/description/photo from
+(53 commands, reactions 👀→👨‍💻→👍, bot name/about/description/photo from
 code, polling/webhook/proxy connection options) and `docs/telegram.md`.
 
 - No arguments: report connection health (bot name/@username, mode,
