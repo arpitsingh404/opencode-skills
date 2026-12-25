@@ -39,6 +39,8 @@ cd opencode-skills
 ./install.sh --project  # project: ./.opencode
 ```
 
+**Automatic Telegram profile sync:** at the end of every install, `install.sh` syncs the Telegram bot's **name, about text, description, command menu (English + Hinglish), menu button and photo** from `channels/telegram/bot-profile.json` + `commands.json` — install or update the repo and the bot on Telegram changes to match, no BotFather steps. It needs `TELEGRAM_BOT_TOKEN` (env or `channels/telegram/.env`); without it the sync is skipped and the install still succeeds. Unchanged profile = no API calls (hash-checked). Flags: `--no-sync`, `--dry-run`, `--force-sync`; manual run: `python3 channels/telegram/sync_profile.py`.
+
 Then copy `opencode.json` and `AGENTS.md` into your project and edit: pick your model, enable only the MCP servers you need.
 
 ## Skill index
