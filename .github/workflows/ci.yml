@@ -1,0 +1,18 @@
+name: CI
+on: [push, pull_request]
+permissions: {contents: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python3 scripts/skill-linter.py
+      - run: python3 channels/telegram/test_bot.py
+      - run: python3 scripts/doctor.py
+      - name: JSON validity
+        run: python3 -c "import json,glob; [json.load(open(f)) for f in glob.glob('**/*.json',recursive=True) if '.git' not in f]"
+      - name: Secret scan
+        run: |
+          ! grep -RInE 'ghp_[A-Za-z0-9]{20,}|[0-9]{8,}:[A-Za-z0-9_-]{30,}|sk-[A-Za-z0-9]{20,}' --exclude-dir=.git . || (echo 'possible secret found'; exit 1)
