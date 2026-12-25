@@ -103,7 +103,17 @@ def test_sync_profile_plan_and_idempotency():
     methods = [m for m, _ in plan]
     assert methods[:3] == ["setMyName", "setMyShortDescription", "setMyDescription"]
     assert methods.count("setMyCommands") == 6  # default+en+hi, each x2 scopes
-    assert methods[-1] == "setChatMenuButton"
+    # profile photo auto-set from the repo banner, last call
+    assert methods[-2] == "setChatMenuButton"
+    assert methods[-1] == "setMyProfilePhoto"
+    assert plan[-1][1]["photo_path"].endswith("assets/opencode-skills-banner.webp")
+    assert os.path.exists(sync.resolve_photo_path(plan[-1][1]["photo_path"]))
+    prepared = sync.prepare_photo(plan[-1][1]["photo_path"])
+    assert prepared.lower().endswith((".jpg", ".jpeg", ".png"))
+    assert os.path.getsize(prepared) > 0
+    # no email anywhere in the bot profile
+    assert "owner_email" not in raw and "@" not in raw["description"]
+    assert "email" not in raw.get("auto_update", {})
     hi = [p for m, p in plan if m == "setMyCommands" and p.get("language_code") == "hi"][0]
     assert hi["commands"][0]["description"] == commands[0]["description_hi"]
     # env override wins and limits are enforced
