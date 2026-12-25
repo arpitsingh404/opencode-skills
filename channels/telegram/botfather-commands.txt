@@ -1,0 +1,45 @@
+# Paste into @BotFather after /setcommands (bot.py also sets these automatically)
+start - Start the bot and show the menu
+help - Show all commands
+menu - Open the button menu
+ping - Check the bot is alive
+whoami - Your name, username and Telegram ID
+botinfo - Bot name, username and owner
+setname - Rename the bot (allowlist only)
+version - Bot version and uptime
+status - OpenCode server + session status
+run - Run a task in OpenCode
+ask - Ask a question (same as plain message)
+stop - Stop the running task
+new - Start a fresh session
+sessions - List recent sessions
+session - Switch to a session by id
+history - Last messages of this session
+agents - List agents (planner, reviewer, ...)
+agent - Use an agent for this chat
+models - Show configured model info
+model - Set model provider/model for this chat
+skills - List installed skills
+oc - Run an OpenCode slash command
+review - Review current changes
+test - Run tests
+commit - Draft a commit
+explain - Explain code or a topic
+fix - Fix a bug
+ship - Ship checklist
+memory - Show/save memory notes
+tokens - Token usage tips/report
+shell - Run a shell command (off by default)
+react - React to a replied message
+reactions - Reaction meanings
+notify - Turn task-done alerts on
+quiet - Turn task-done alerts off
+settings - Show this chat's settings
+about - Bot about text (name, description)
+setabout - Set bot short description (about)
+setdescription - Set bot long description
+setphoto - Set bot profile photo (reply to a photo)
+delphoto - Remove bot profile photo
+connection - Connection mode and health
+reconnect - Re-check OpenCode + Telegram connection
+announce - Send a message to all allowlisted chats
