@@ -1,0 +1,113 @@
+<div align="center">
+
+# OpenCode Skills
+
+### Advanced token-efficient skills, agents, commands, MCP, hooks & channels for OpenCode
+
+**Understand faster. Spend fewer tokens. Do more.**
+
+<p>
+<img src="https://img.shields.io/badge/Author-Arpit%20Singh-6C4EF6?style=for-the-badge&logo=github&logoColor=white"/>
+<img src="https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge"/>
+<img src="https://img.shields.io/github/stars/arpitsingh404/opencode-skills?style=for-the-badge&color=FF2D87"/>
+</p>
+
+[Website](https://insafelabs.in) · [GitHub](https://github.com/arpitsingh404) · [muse-skills](https://github.com/arpitsingh404/muse-skills)
+
+</div>
+
+---
+
+## What's inside
+
+- **50 skills** in `.opencode/skills/` — 40 core token-efficient playbooks + 10 OpenCode-advanced (agents, commands, MCP, hooks/plugins, memory, LSP, custom tools, Telegram channel, permissions, token saving)
+- **7 agents** in `.opencode/agents/` — planner, reviewer, debugger, researcher, security-auditor, token-optimizer, telegram-operator (least-privilege permissions)
+- **9 commands** in `.opencode/commands/` — /review /test /commit /explain /fix /ship /memory /tokens /telegram
+- **3 plugins/hooks** in `.opencode/plugins/` — token-guard (secret block + output cap), memory-capture, telegram-notify
+- **2 custom tools** in `.opencode/tools/` — token-counter, memory-search
+- **Example `opencode.json`** — model + small_model, permissions, MCP (disabled by default), LSP on
+- **Telegram channel** in `channels/telegram/` — allowlisted bot bridge (stdlib Python, no deps)
+- **Docs** in `docs/` — architecture, MCP, LSP, hooks, memory, token saving
+- **Scripts** — `scripts/token-counter.py`, `scripts/skill-linter.py`
+
+## Install
+
+```bash
+git clone https://github.com/arpitsingh404/opencode-skills
+cd opencode-skills
+./install.sh            # global: ~/.config/opencode
+./install.sh --project  # project: ./.opencode
+```
+
+Then copy `opencode.json` and `AGENTS.md` into your project and edit: pick your model, enable only the MCP servers you need.
+
+## Skill index
+
+| Skill |
+|---|
+| [api-efficiency](.opencode/skills/api-efficiency/SKILL.md) |
+| [browser-efficiency](.opencode/skills/browser-efficiency/SKILL.md) |
+| [code-navigation](.opencode/skills/code-navigation/SKILL.md) |
+| [communication](.opencode/skills/communication/SKILL.md) |
+| [context-compression](.opencode/skills/context-compression/SKILL.md) |
+| [cost-aware-planning](.opencode/skills/cost-aware-planning/SKILL.md) |
+| [creativity](.opencode/skills/creativity/SKILL.md) |
+| [data-extraction](.opencode/skills/data-extraction/SKILL.md) |
+| [debugging](.opencode/skills/debugging/SKILL.md) |
+| [decision-frameworks](.opencode/skills/decision-frameworks/SKILL.md) |
+| [document-digest](.opencode/skills/document-digest/SKILL.md) |
+| [documentation](.opencode/skills/documentation/SKILL.md) |
+| [error-recovery](.opencode/skills/error-recovery/SKILL.md) |
+| [failure-patterns](.opencode/skills/failure-patterns/SKILL.md) |
+| [fast-understanding](.opencode/skills/fast-understanding/SKILL.md) |
+| [file-system-mastery](.opencode/skills/file-system-mastery/SKILL.md) |
+| [git-workflow](.opencode/skills/git-workflow/SKILL.md) |
+| [incremental-learning](.opencode/skills/incremental-learning/SKILL.md) |
+| [knowledge-graph](.opencode/skills/knowledge-graph/SKILL.md) |
+| [learning-acceleration](.opencode/skills/learning-acceleration/SKILL.md) |
+| [memory-discipline](.opencode/skills/memory-discipline/SKILL.md) |
+| [multilingual-hinglish](.opencode/skills/multilingual-hinglish/SKILL.md) |
+| [negotiation](.opencode/skills/negotiation/SKILL.md) |
+| [opencode-agents](.opencode/skills/opencode-agents/SKILL.md) |
+| [opencode-commands](.opencode/skills/opencode-commands/SKILL.md) |
+| [opencode-custom-tools](.opencode/skills/opencode-custom-tools/SKILL.md) |
+| [opencode-hooks-plugins](.opencode/skills/opencode-hooks-plugins/SKILL.md) |
+| [opencode-lsp](.opencode/skills/opencode-lsp/SKILL.md) |
+| [opencode-mcp](.opencode/skills/opencode-mcp/SKILL.md) |
+| [opencode-memory](.opencode/skills/opencode-memory/SKILL.md) |
+| [opencode-permissions](.opencode/skills/opencode-permissions/SKILL.md) |
+| [opencode-token-saving](.opencode/skills/opencode-token-saving/SKILL.md) |
+| [output-control](.opencode/skills/output-control/SKILL.md) |
+| [parallel-execution](.opencode/skills/parallel-execution/SKILL.md) |
+| [performance](.opencode/skills/performance/SKILL.md) |
+| [planning-horizon](.opencode/skills/planning-horizon/SKILL.md) |
+| [prompt-caching](.opencode/skills/prompt-caching/SKILL.md) |
+| [quality-gates](.opencode/skills/quality-gates/SKILL.md) |
+| [reasoning-patterns](.opencode/skills/reasoning-patterns/SKILL.md) |
+| [refactoring](.opencode/skills/refactoring/SKILL.md) |
+| [research-synthesis](.opencode/skills/research-synthesis/SKILL.md) |
+| [risk-assessment](.opencode/skills/risk-assessment/SKILL.md) |
+| [security-awareness](.opencode/skills/security-awareness/SKILL.md) |
+| [self-improvement](.opencode/skills/self-improvement/SKILL.md) |
+| [subagent-orchestration](.opencode/skills/subagent-orchestration/SKILL.md) |
+| [telegram-channel](.opencode/skills/telegram-channel/SKILL.md) |
+| [testing-strategy](.opencode/skills/testing-strategy/SKILL.md) |
+| [token-economy](.opencode/skills/token-economy/SKILL.md) |
+| [tool-routing](.opencode/skills/tool-routing/SKILL.md) |
+| [verification-first](.opencode/skills/verification-first/SKILL.md) |
+
+## Core principles
+
+1. **Smallest sufficient context** — load the slice, not the file; the file, not the repo.
+2. **Trigger-loaded skills** — a skill costs tokens only when it matches.
+3. **Least privilege** — read-only agents stay read-only; destructive bash is denied.
+4. **Evidence before done** — tests, diagnostics, diffs, not vibes.
+5. **Secrets in env, never in repo** — including the Telegram bot token.
+
+## Telegram
+
+See [channels/telegram/README.md](channels/telegram/README.md). Allowlist your numeric ID; an open bot wired to a coding agent is remote code execution.
+
+## License
+
+MIT © Arpit Singh
