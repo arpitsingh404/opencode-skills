@@ -65,6 +65,66 @@ def test_duration_and_safe_path():
     assert bot.safe_workspace_path("README.md").endswith("README.md")
 
 
+
+
+def _load_sync():
+    spec2 = importlib.util.spec_from_file_location(
+        "sync_profile", os.path.join(os.path.dirname(__file__), "sync_profile.py"))
+    mod = importlib.util.module_from_spec(spec2)
+    spec2.loader.exec_module(mod)
+    return mod
+
+
+def test_bot_profile_config_matches_bot_defaults():
+    import json
+    here = os.path.dirname(__file__)
+    profile = json.load(open(os.path.join(here, "bot-profile.json"), encoding="utf-8"))
+    commands = json.load(open(os.path.join(here, "commands.json"), encoding="utf-8"))
+    assert 1 <= len(profile["name"]) <= 64
+    assert len(profile["short_description"]) <= 120
+    assert len(profile["description"]) <= 512
+    # bot.py defaults come from bot-profile.json (env may override in CI)
+    if "TELEGRAM_BOT_NAME" not in os.environ:
+        assert bot.BOT_NAME == profile["name"]
+        assert bot.BOT_SHORT_DESCRIPTION == profile["short_description"]
+        assert bot.BOT_DESCRIPTION == profile["description"]
+    # commands.json stays in sync with the bot.py registry
+    assert [c["command"] for c in commands["commands"]] == [c[0] for c in bot.COMMANDS]
+
+
+def test_sync_profile_plan_and_idempotency():
+    import json, tempfile
+    sync = _load_sync()
+    here = os.path.dirname(__file__)
+    raw = json.load(open(os.path.join(here, "bot-profile.json"), encoding="utf-8"))
+    commands = json.load(open(os.path.join(here, "commands.json"), encoding="utf-8"))["commands"]
+    profile = sync.effective_profile(raw, env={})
+    plan = sync.build_plan(profile, commands)
+    methods = [m for m, _ in plan]
+    assert methods[:3] == ["setMyName", "setMyShortDescription", "setMyDescription"]
+    assert methods.count("setMyCommands") == 6  # default+en+hi, each x2 scopes
+    assert methods[-1] == "setChatMenuButton"
+    hi = [p for m, p in plan if m == "setMyCommands" and p.get("language_code") == "hi"][0]
+    assert hi["commands"][0]["description"] == commands[0]["description_hi"]
+    # env override wins and limits are enforced
+    over = sync.effective_profile(raw, env={"TELEGRAM_BOT_NAME": "X" * 100})
+    assert over["name"] == "X" * 64
+    # hash stable for same plan, changes when profile changes
+    assert sync.plan_hash(plan) == sync.plan_hash(sync.build_plan(profile, commands))
+    changed = sync.build_plan(sync.effective_profile(raw, env={"TELEGRAM_BOT_NAME": "New Name"}), commands)
+    assert sync.plan_hash(changed) != sync.plan_hash(plan)
+    # no token -> skip with exit 0, never fail the install
+    lines = []
+    with tempfile.TemporaryDirectory() as td:
+        rc = sync.sync(state_file=os.path.join(td, "state.json"),
+                       env={}, log=lines.append)
+    assert rc == 0 and any("skipped" in l for l in lines)
+    # dry-run lists every call without a token
+    lines = []
+    assert sync.sync(dry_run=True, env={}, log=lines.append) == 0
+    assert sum("would call" in l for l in lines) == len(plan)
+
+
 if __name__ == "__main__":
     for fn in [v for k, v in sorted(globals().items()) if k.startswith("test_")]:
         fn()

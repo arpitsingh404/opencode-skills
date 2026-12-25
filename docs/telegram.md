@@ -68,3 +68,7 @@ chat-ID pinning, group commands addressed to other bots are ignored,
 `/shell` off by default, webhook secret required in practice, token
 only in `.env`. Treat the bot as a remote shell for allowlisted users —
 because that is what it is.
+
+## Automatic profile sync on install
+
+`channels/telegram/bot-profile.json` (name/about/description/menu/photo) + `commands.json` (53 commands, en+hi) are synced to Telegram automatically at the end of every `./install.sh` via `channels/telegram/sync_profile.py`. No token = skip (install still succeeds); unchanged hash = no API calls. `--no-sync` / `--dry-run` / `--force-sync` flags; env overrides win over the file.

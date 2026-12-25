@@ -32,20 +32,36 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 # --------------------------------------------------------------------------
-# Names & identity (override via env — see .env.example)
+# Names & identity: defaults come from bot-profile.json in this folder
+# (single source of truth — install.sh syncs the same file to Telegram
+# automatically). Env vars override the file; see .env.example.
 # --------------------------------------------------------------------------
-BOT_NAME = os.environ.get("TELEGRAM_BOT_NAME", "OpenCode Assistant")
+def _load_bot_profile():
+    try:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "bot-profile.json")
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+_PROFILE = _load_bot_profile()
+BOT_NAME = os.environ.get("TELEGRAM_BOT_NAME",
+                          _PROFILE.get("name", "OpenCode Assistant"))
 BOT_SHORT_DESCRIPTION = os.environ.get(
     "TELEGRAM_BOT_SHORT_DESCRIPTION",
-    "Control OpenCode from Telegram — run tasks, check status, get results.",
+    _PROFILE.get("short_description",
+                 "Control OpenCode from Telegram — run tasks, check status, get results."),
 )
 BOT_DESCRIPTION = os.environ.get(
     "TELEGRAM_BOT_DESCRIPTION",
-    "Your OpenCode coding agent on Telegram.\n\n"
-    "Send any message and it runs as a task, or use the command menu: "
-    "/run, /status, /sessions, /agents, /skills, /stop.\n"
-    "Reactions show progress: 👀 seen, 👨‍💻 working, 👍 done, 👎 error.\n"
-    "Private bot — allowlisted users only.",
+    _PROFILE.get("description",
+                 "Your OpenCode coding agent on Telegram.\n\n"
+                 "Send any message and it runs as a task, or use the command menu: "
+                 "/run, /status, /sessions, /agents, /skills, /stop.\n"
+                 "Reactions show progress: 👀 seen, 👨‍💻 working, 👍 done, 👎 error.\n"
+                 "Private bot — allowlisted users only."),
 )
 OWNER_NAME = os.environ.get("TELEGRAM_OWNER_NAME", "")
 LANGUAGE = os.environ.get("TELEGRAM_LANGUAGE", "en").lower()  # en | hi (Hinglish)
@@ -72,7 +88,7 @@ WEBHOOK_PORT = int(os.environ.get("TELEGRAM_WEBHOOK_PORT", "8443"))
 WEBHOOK_SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "")
 OPENCODE_MODE = os.environ.get("OPENCODE_MODE", "serve").lower()  # serve | cli | auto
 OPENCODE_BIN = os.environ.get("OPENCODE_BIN", "opencode")
-BOT_PHOTO = os.environ.get("TELEGRAM_BOT_PHOTO", "")  # path to profile image (jpg/png)
+BOT_PHOTO = os.environ.get("TELEGRAM_BOT_PHOTO", _PROFILE.get("photo", "") or "")  # path to profile image (jpg/png)
 TG_RETRIES = int(os.environ.get("TELEGRAM_RETRIES", "3"))
 INBOX_DIR = os.environ.get("TELEGRAM_INBOX_DIR", "inbox")
 FILE_ROOT = os.path.abspath(os.environ.get("TELEGRAM_FILE_ROOT", "."))

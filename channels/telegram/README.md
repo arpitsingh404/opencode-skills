@@ -25,13 +25,25 @@ reaction change 👀 → 👨‍💻 → 👍, get the result in chat. Stdlib-on
    ```
 6. Open your bot in Telegram and send `/start`.
 
-On startup the bot sets its own **name, short description, description,
-command menu (English + Hinglish) and menu button** from `.env`
-(`TELEGRAM_BOT_NAME` etc.) — the same things BotFather's `/setname`,
-`/setabouttext`, `/setdescription`, `/setcommands` do. Set
-`TELEGRAM_SET_PROFILE=0` to manage them in BotFather instead.
-`botfather-commands.txt` has the paste-ready command list, and
-`commands.json` is the machine-readable registry.
+**Automatic profile sync (install = update):** `bot-profile.json` in this
+folder is the single source of truth for the bot's name, about text,
+description, menu button and photo; `commands.json` holds the command
+menu. Every `./install.sh` run ends by syncing both to Telegram
+(`sync_profile.py`: `setMyName`, `setMyShortDescription`,
+`setMyDescription`, `setMyCommands` en+hi, `setChatMenuButton`, photo if
+set) — so installing/updating this repo automatically changes the bot's
+name/about/description/commands on Telegram to match the repo. Token is
+read from `TELEGRAM_BOT_TOKEN` or `.env` here; without it the sync is
+skipped and install still succeeds. Unchanged profile = no API calls
+(hash state file). Manual: `python3 sync_profile.py [--dry-run] [--force]`;
+disable with `./install.sh --no-sync`.
+
+On startup the bot also sets the same profile from `bot-profile.json`
+(env `TELEGRAM_BOT_NAME` etc. override the file) — the same things
+BotFather's `/setname`, `/setabouttext`, `/setdescription`,
+`/setcommands` do. Set `TELEGRAM_SET_PROFILE=0` to manage them in
+BotFather instead. `botfather-commands.txt` has the paste-ready command
+list, and `commands.json` is the machine-readable registry.
 
 ## Names
 
