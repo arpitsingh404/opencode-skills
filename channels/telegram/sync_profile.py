@@ -28,7 +28,9 @@ import argparse
 import hashlib
 import json
 import os
+import subprocess
 import sys
+import tempfile
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -95,6 +97,62 @@ def effective_profile(profile, env=None):
     }
 
 
+def resolve_photo_path(path):
+    """Resolve a profile-photo path (relative to this folder first)."""
+    if not path or os.path.isabs(path):
+        return path
+    for cand in (os.path.join(HERE, path), os.path.join(os.getcwd(), path)):
+        if os.path.exists(cand):
+            return os.path.normpath(cand)
+    return os.path.normpath(os.path.join(HERE, path))
+
+
+def prepare_photo(path):
+    """Return a Telegram-ready profile photo path.
+
+    Telegram wants a static JPG/PNG. The repo banner is a wide .webp, so
+    convert it to a centre-cropped square 512x512 JPG automatically:
+    Pillow if available, else ffmpeg, else the generated gradient PNG
+    from make_profile_image.py (stdlib only). JPG/PNG pass through.
+    """
+    src = resolve_photo_path(path)
+    if os.path.splitext(src)[1].lower() in (".jpg", ".jpeg", ".png"):
+        return src
+    out_dir = os.path.expanduser("~/.config/opencode")
+    try:
+        os.makedirs(out_dir, exist_ok=True)
+    except OSError:
+        out_dir = tempfile.gettempdir()
+    out = os.path.join(out_dir, "telegram-bot-profile.jpg")
+    try:
+        from PIL import Image
+        with Image.open(src) as im:
+            im = im.convert("RGB")
+            side = min(im.size)
+            x, y = (im.width - side) // 2, (im.height - side) // 2
+            im.crop((x, y, x + side, y + side)).resize((512, 512)).save(
+                out, "JPEG", quality=90)
+        return out
+    except Exception:
+        pass
+    try:
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", src, "-vf",
+             "crop='min(iw,ih)':'min(iw,ih)',scale=512:512", out],
+            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            timeout=60)
+        if os.path.exists(out):
+            return out
+    except Exception:
+        pass
+    # Last resort: generated 512x512 PNG (no dependencies).
+    sys.path.insert(0, HERE)
+    import make_profile_image
+    out = os.path.join(out_dir, "telegram-bot-profile.png")
+    make_profile_image.write_png(out)
+    return out
+
+
 def build_plan(profile, commands):
     """Ordered list of (method, params) Telegram API calls for this profile."""
     plan = []
@@ -128,9 +186,7 @@ def plan_hash(plan):
     # Photo content matters too: hash the file bytes when it exists.
     for method, params in plan:
         if method == "setMyProfilePhoto":
-            path = params["photo_path"]
-            if not os.path.isabs(path):
-                path = os.path.join(HERE, path)
+            path = resolve_photo_path(params["photo_path"])
             if os.path.exists(path):
                 with open(path, "rb") as f:
                     blob += hashlib.sha256(f.read()).digest()
@@ -147,8 +203,7 @@ def tg_call(api_base, token, method, params):
 
 
 def tg_set_photo(api_base, token, path):
-    if not os.path.isabs(path):
-        path = os.path.join(HERE, path)
+    path = prepare_photo(path)
     ext = os.path.splitext(path)[1].lower()
     mime = "image/png" if ext == ".png" else "image/jpeg"
     with open(path, "rb") as f:

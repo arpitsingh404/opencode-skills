@@ -27,6 +27,8 @@ import re
 import threading
 import time
 import subprocess
+import sys
+import tempfile
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -64,8 +66,6 @@ BOT_DESCRIPTION = os.environ.get(
                  "Private bot — allowlisted users only."),
 )
 OWNER_NAME = os.environ.get("TELEGRAM_OWNER_NAME", _PROFILE.get("owner_name", ""))
-OWNER_EMAIL = os.environ.get("TELEGRAM_OWNER_EMAIL",
-                             _PROFILE.get("owner_email", ""))
 GITHUB_URL = os.environ.get("TELEGRAM_GITHUB_URL",
                             _PROFILE.get("github_url", ""))
 LANGUAGE = os.environ.get("TELEGRAM_LANGUAGE", "en").lower()  # en | hi (Hinglish)
@@ -92,7 +92,12 @@ WEBHOOK_PORT = int(os.environ.get("TELEGRAM_WEBHOOK_PORT", "8443"))
 WEBHOOK_SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "")
 OPENCODE_MODE = os.environ.get("OPENCODE_MODE", "serve").lower()  # serve | cli | auto
 OPENCODE_BIN = os.environ.get("OPENCODE_BIN", "opencode")
-BOT_PHOTO = os.environ.get("TELEGRAM_BOT_PHOTO", _PROFILE.get("photo", "") or "")  # path to profile image (jpg/png)
+_BOT_DIR = os.path.dirname(os.path.abspath(__file__))
+BOT_PHOTO = os.environ.get("TELEGRAM_BOT_PHOTO", _PROFILE.get("photo", "") or "")
+if BOT_PHOTO and not os.path.isabs(BOT_PHOTO) and not os.path.exists(BOT_PHOTO):
+    BOT_PHOTO = os.path.normpath(os.path.join(_BOT_DIR, BOT_PHOTO))
+# Default: repo banner (assets/opencode-skills-banner.webp) from
+# bot-profile.json — auto-set as the bot profile photo on startup.
 TG_RETRIES = int(os.environ.get("TELEGRAM_RETRIES", "3"))
 INBOX_DIR = os.environ.get("TELEGRAM_INBOX_DIR", "inbox")
 FILE_ROOT = os.path.abspath(os.environ.get("TELEGRAM_FILE_ROOT", "."))
@@ -393,9 +398,50 @@ def set_bot_profile():
         print(f"[telegram] profile photo set from {BOT_PHOTO}")
 
 
+def _prepare_profile_photo(path):
+    """Telegram-ready photo: JPG/PNG pass through; the wide .webp repo
+    banner is centre-cropped to a square 512x512 JPG automatically
+    (Pillow, else ffmpeg, else generated gradient PNG)."""
+    if os.path.splitext(path)[1].lower() in (".jpg", ".jpeg", ".png"):
+        return path
+    out_dir = os.path.expanduser("~/.config/opencode")
+    try:
+        os.makedirs(out_dir, exist_ok=True)
+    except OSError:
+        out_dir = tempfile.gettempdir()
+    out = os.path.join(out_dir, "telegram-bot-profile.jpg")
+    try:
+        from PIL import Image
+        with Image.open(path) as im:
+            im = im.convert("RGB")
+            side = min(im.size)
+            x, y = (im.width - side) // 2, (im.height - side) // 2
+            im.crop((x, y, x + side, y + side)).resize((512, 512)).save(
+                out, "JPEG", quality=90)
+        return out
+    except Exception:
+        pass
+    try:
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", path, "-vf",
+             "crop='min(iw,ih)':'min(iw,ih)',scale=512:512", out],
+            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            timeout=60)
+        if os.path.exists(out):
+            return out
+    except Exception:
+        pass
+    sys.path.insert(0, _BOT_DIR)
+    import make_profile_image
+    out = os.path.join(out_dir, "telegram-bot-profile.png")
+    make_profile_image.write_png(out)
+    return out
+
+
 def set_bot_photo(path):
     """Upload a profile photo via setMyProfilePhoto (multipart).
-    Accepts a local .jpg/.png path. Generate one with make_profile_image.py."""
+    Accepts .jpg/.png/.webp (webp banner auto-converted to square JPG)."""
+    path = _prepare_profile_photo(path)
     ext = os.path.splitext(path)[1].lower()
     mime = "image/png" if ext == ".png" else "image/jpeg"
     with open(path, "rb") as f:
@@ -784,8 +830,6 @@ def handle_command(chat, message_id, user, name, args, msg):
              reply_to=message_id)
     elif name == "botinfo":
         owner = f"\nOwner: {esc(OWNER_NAME)}" if OWNER_NAME else ""
-        if OWNER_EMAIL:
-            owner += f"\nEmail: {esc(OWNER_EMAIL)}"
         if GITHUB_URL:
             owner += f"\nGitHub: {esc(GITHUB_URL)}"
         send(chat, f"🤖 <b>{esc(BOT_NAME)}</b> (@{esc(BOT_USERNAME)})\n"

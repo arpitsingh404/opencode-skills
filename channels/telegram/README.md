@@ -30,8 +30,9 @@ folder is the single source of truth for the bot's name, about text,
 description, menu button and photo; `commands.json` holds the command
 menu. Every `./install.sh` run ends by syncing both to Telegram
 (`sync_profile.py`: `setMyName`, `setMyShortDescription`,
-`setMyDescription`, `setMyCommands` en+hi, `setChatMenuButton`, photo if
-set) — so installing/updating this repo automatically changes the bot's
+`setMyDescription`, `setMyCommands` en+hi, `setChatMenuButton`, and the
+profile photo auto-set from `../../assets/opencode-skills-banner.webp`
+(converted to a square JPG during sync) — so installing/updating this repo automatically changes the bot's
 name/about/description/commands on Telegram to match the repo. Token is
 read from `TELEGRAM_BOT_TOKEN` or `.env` here; without it the sync is
 skipped and install still succeeds. Unchanged profile = no API calls
@@ -172,13 +173,13 @@ Everything BotFather does, from code or chat:
 | Name | `setMyName` | `TELEGRAM_BOT_NAME` | `/setname <name>` |
 | About (short, ≤120) | `setMyShortDescription` | `TELEGRAM_BOT_SHORT_DESCRIPTION` | `/setabout <text>` |
 | Description (≤512) | `setMyDescription` | `TELEGRAM_BOT_DESCRIPTION` | `/setdescription <text>` |
-| Profile photo | `setMyProfilePhoto` | `TELEGRAM_BOT_PHOTO=/path/img.png` | `/setphoto` (reply to a photo), `/delphoto` |
+| Profile photo | `setMyProfilePhoto` | auto: `assets/opencode-skills-banner.webp` from `bot-profile.json`; override `TELEGRAM_BOT_PHOTO=/path/img.png` | `/setphoto` (reply to a photo), `/delphoto` |
 | Command menu | `setMyCommands` | automatic (en + hi) | — |
 | Menu button | `setChatMenuButton` | automatic | — |
 
-No image handy? Generate one (stdlib only, 512×512 gradient + `>_`
-prompt): `python3 make_profile_image.py bot-profile.png`, then set
-`TELEGRAM_BOT_PHOTO=bot-profile.png`. In code:
+The repo banner is used automatically — no BotFather /setuserpic step.
+To use another image, set `TELEGRAM_BOT_PHOTO=/path/img.jpg` (or generate
+one: `python3 make_profile_image.py bot-profile.png`). In code:
 `update_bot_profile(name=..., short_description=..., description=...,
 photo_path=...)` does all four in one call.
 
